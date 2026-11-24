@@ -9,6 +9,8 @@ const INDEX_TIP := XRHandTracker.HAND_JOINT_INDEX_FINGER_TIP
 @onready var left: XRController3D = $XROrigin3D/LeftController
 @onready var right: XRController3D = $XROrigin3D/RightController
 @onready var body: CharacterBody3D = $WalkingBody
+var _trigger_down: Dictionary[GrabSlot, bool] = {}
+var _pinch_down: Dictionary[GrabSlot, bool] = {}
 
 
 func _physics_process(delta: float) -> void:
@@ -34,13 +36,21 @@ func _physics_process(delta: float) -> void:
 func _update_grab(controller: XRController3D, slot: GrabSlot, tracker_name: StringName, delta: float) -> void:
 	var tracker := XRServer.get_tracker(tracker_name) as XRHandTracker
 	if tracker and tracker.has_tracking_data and tracker.hand_tracking_source == XRHandTracker.HAND_TRACKING_SOURCE_UNOBSTRUCTED:
+		_trigger_down[slot] = false
 		_update_pinch(tracker, slot, delta)
 		return
 
+	_pinch_down[slot] = false
 	var tracked := controller.get_has_tracking_data()
 	var grip := controller.get_float(&"grip") if tracked else 0.0
 	var hand := controller.global_position
 	var forward := -controller.global_basis.z
+	var trigger := tracked and controller.get_float(&"trigger") > 0.65
+	var trigger_pressed: bool = trigger and not _trigger_down.get(slot, false)
+	_trigger_down[slot] = trigger
+	if trigger_pressed and not is_instance_valid(slot.held):
+		if slot.press_switch_from_ray(hand, hand + forward * 1.3, [body.get_rid()]):
+			return
 	_show_pointer(slot, tracked, hand + forward * 0.22)
 	if is_instance_valid(slot.held):
 		if grip < 0.35:
@@ -55,6 +65,7 @@ func _update_grab(controller: XRController3D, slot: GrabSlot, tracker_name: Stri
 func _update_pinch(tracker: XRHandTracker, slot: GrabSlot, delta: float) -> void:
 	var tracked_flag := XRHandTracker.HAND_JOINT_FLAG_POSITION_TRACKED
 	if not (tracker.get_hand_joint_flags(THUMB_TIP) & tracker.get_hand_joint_flags(INDEX_TIP) & tracked_flag):
+		_pinch_down[slot] = false
 		_show_pointer(slot, false, Vector3.ZERO)
 		slot.drop()
 		return
@@ -63,6 +74,8 @@ func _update_pinch(tracker: XRHandTracker, slot: GrabSlot, delta: float) -> void
 	var index := tracker.get_hand_joint_transform(INDEX_TIP).origin
 	var pinch_distance := thumb.distance_to(index)
 	var pinch_center := origin.to_global(XRServer.get_reference_frame() * thumb.lerp(index, 0.5))
+	var was_pinched: bool = _pinch_down.get(slot, false)
+	_pinch_down[slot] = pinch_distance < (0.043 if was_pinched else 0.027)
 	_show_pointer(slot, true, pinch_center)
 	if is_instance_valid(slot.held):
 		if pinch_distance > 0.043:
@@ -72,6 +85,8 @@ func _update_pinch(tracker: XRHandTracker, slot: GrabSlot, delta: float) -> void
 			var direction := (origin.global_basis * XRServer.get_reference_frame().basis * (index - distal)).normalized()
 			_move_held(slot, pinch_center, direction, delta)
 	elif pinch_distance < 0.027:
+		if not was_pinched and slot.press_switch_near(pinch_center):
+			return
 		slot.pick_near(pinch_center, 0.095)
 
 

@@ -13,6 +13,8 @@ const SCENES := [
 	"res://scenes/room/components/Fireplace.tscn",
 	"res://scenes/room/components/Book.tscn",
 	"res://scenes/room/components/Whiteboard.tscn",
+	"res://scenes/room/components/Door.tscn",
+	"res://scenes/room/components/LightingSwitch.tscn",
 ]
 
 var _failures: Array[String] = []
@@ -130,13 +132,21 @@ func _run() -> void:
 	grab.drop(placement)
 	_check(eraser.docked and eraser.freeze and eraser.transform.is_equal_approx(eraser_home), "An aimed drop should restore the eraser tray pose")
 
-	var lighting := main.get_node("RoomLighting")
-	lighting.call("apply_preset", 1)
-	var warm_parameters: Dictionary = lighting.call("get_lighting_parameters")
-	_check(warm_parameters["preset"] == "WARM", "Warm lighting preset did not apply")
-	lighting.call("apply_preset", 2)
-	var cool_parameters: Dictionary = lighting.call("get_lighting_parameters")
-	_check(cool_parameters["preset"] == "COOL", "Cool lighting preset did not apply")
+	var lighting := main.get_node("RoomLighting") as RoomLightingController
+	var panel := main.get_node("VirtualRoom/LightingSwitches")
+	var neutral := panel.get_node("Neutral") as LightingSwitch
+	var warm := panel.get_node("Warm") as LightingSwitch
+	var cool := panel.get_node("Cool") as LightingSwitch
+	_check(neutral.indicator.visible and not warm.indicator.visible and not cool.indicator.visible, "Only Neutral should start lit")
+	var switch_front := warm.global_position + warm.global_basis.z * 0.8
+	_check(grab.press_switch_from_ray(switch_front, warm.global_position, [player.get_rid()]), "The warm switch should respond to an aim ray")
+	_check(lighting.preset == RoomLightingController.LightingPreset.WARM, "Warm lighting preset did not apply")
+	_check(warm.indicator.visible and not neutral.indicator.visible and not cool.indicator.visible, "Only Warm should be lit after pressing")
+	_check(grab.press_switch_near(cool.global_position + cool.global_basis.z * 0.03), "The cool switch should respond to nearby XR input")
+	_check(lighting.preset == RoomLightingController.LightingPreset.COOL, "Cool lighting preset did not apply")
+	_check(cool.indicator.visible and not neutral.indicator.visible and not warm.indicator.visible, "Only Cool should be lit after pressing")
+	cool.press()
+	_check(cool.indicator.visible, "Pressing the active switch should leave it on")
 
 	main.free()
 	if _failures.is_empty():

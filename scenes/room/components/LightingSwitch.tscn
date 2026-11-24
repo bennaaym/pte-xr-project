@@ -1,0 +1,59 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/lighting/lighting_switch.gd" id="1_switch"]
+
+[sub_resource type="StandardMaterial3D" id="Plate"]
+albedo_color = Color(0.78, 0.74, 0.66, 1)
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="Rocker"]
+albedo_color = Color(0.30, 0.28, 0.24, 1)
+roughness = 0.68
+
+[sub_resource type="StandardMaterial3D" id="Indicator"]
+shading_mode = 0
+albedo_color = Color(0.53, 0.89, 0.57, 1)
+
+[sub_resource type="BoxMesh" id="PlateMesh"]
+material = SubResource("Plate")
+size = Vector3(0.179, 0.18, 0.018)
+
+[sub_resource type="BoxMesh" id="RockerMesh"]
+material = SubResource("Rocker")
+size = Vector3(0.074, 0.086, 0.02)
+
+[sub_resource type="BoxMesh" id="IndicatorMesh"]
+material = SubResource("Indicator")
+size = Vector3(0.034, 0.008, 0.003)
+
+[sub_resource type="BoxShape3D" id="SwitchShape"]
+size = Vector3(0.179, 0.18, 0.037)
+
+[node name="LightingSwitch" type="StaticBody3D"]
+collision_layer = 4
+collision_mask = 0
+script = ExtResource("1_switch")
+
+[node name="Plate" type="MeshInstance3D" parent="."]
+mesh = SubResource("PlateMesh")
+
+[node name="Hitbox" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0, 0.012)
+shape = SubResource("SwitchShape")
+
+[node name="Rocker" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.023, 0.020)
+mesh = SubResource("RockerMesh")
+
+[node name="Indicator" type="MeshInstance3D" parent="Rocker"]
+visible = false
+position = Vector3(0, 0.021, 0.011)
+mesh = SubResource("IndicatorMesh")
+
+[node name="Label" type="Label3D" parent="."]
+position = Vector3(0, -0.055, 0.011)
+modulate = Color(0.22, 0.18, 0.14, 1)
+pixel_size = 0.0010
+font_size = 38
+outline_size = 0
+text = "Neutral"

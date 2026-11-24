@@ -2,7 +2,29 @@ class_name GrabSlot
 extends Node3D
 
 const PROP_LAYER := 2
+const SWITCH_LAYER := 4
 var held: RigidBody3D
+
+
+func press_switch_from_ray(from: Vector3, to: Vector3, excluded: Array[RID]) -> bool:
+	var ray := PhysicsRayQueryParameters3D.create(from, to, 1 | PROP_LAYER | SWITCH_LAYER, excluded)
+	var hit := get_world_3d().direct_space_state.intersect_ray(ray)
+	var wall_switch := hit.get("collider") as LightingSwitch
+	return wall_switch != null and wall_switch.press()
+
+
+func press_switch_near(point: Vector3) -> bool:
+	var sphere := SphereShape3D.new()
+	sphere.radius = 0.045
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = sphere
+	query.transform.origin = point
+	query.collision_mask = SWITCH_LAYER
+	var hits := get_world_3d().direct_space_state.intersect_shape(query, 1)
+	if hits.is_empty():
+		return false
+	var wall_switch := hits[0].get("collider") as LightingSwitch
+	return wall_switch != null and wall_switch.press()
 
 
 func pick_from_ray(from: Vector3, to: Vector3, excluded: Array[RID]) -> bool:

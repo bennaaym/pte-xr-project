@@ -1,0 +1,141 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://materials/surface.gdshader" id="1_wood"]
+
+[sub_resource type="ShaderMaterial" id="OakDoor"]
+shader = ExtResource("1_wood")
+shader_parameter/base_color = Color(0.52, 0.35, 0.21, 1)
+
+[sub_resource type="ShaderMaterial" id="OakCasing"]
+shader = ExtResource("1_wood")
+shader_parameter/base_color = Color(0.42, 0.28, 0.16, 1)
+
+[sub_resource type="ShaderMaterial" id="InsetOak"]
+shader = ExtResource("1_wood")
+shader_parameter/base_color = Color(0.45, 0.29, 0.17, 1)
+
+[sub_resource type="StandardMaterial3D" id="Brass"]
+albedo_color = Color(0.63, 0.49, 0.28, 1)
+metallic = 0.62
+roughness = 0.34
+
+[sub_resource type="StandardMaterial3D" id="DoorRebate"]
+albedo_color = Color(0.18, 0.12, 0.08, 1)
+
+[sub_resource type="BoxMesh" id="DoorLeaf"]
+size = Vector3(0.94, 2.09, 0.048)
+material = SubResource("OakDoor")
+
+[sub_resource type="BoxMesh" id="Jamb"]
+size = Vector3(0.087, 2.19, 0.065)
+material = SubResource("OakCasing")
+
+[sub_resource type="BoxMesh" id="Header"]
+size = Vector3(1.14, 0.086, 0.065)
+material = SubResource("OakCasing")
+
+[sub_resource type="BoxMesh" id="Rebate"]
+size = Vector3(1.03, 2.13, 0.018)
+material = SubResource("DoorRebate")
+
+[sub_resource type="BoxMesh" id="Inset"]
+size = Vector3(0.651, 0.668, 0.01)
+material = SubResource("InsetOak")
+
+[sub_resource type="BoxMesh" id="Rail"]
+size = Vector3(0.705, 0.032, 0.016)
+material = SubResource("OakCasing")
+
+[sub_resource type="BoxMesh" id="Stile"]
+size = Vector3(0.032, 0.668, 0.016)
+material = SubResource("OakCasing")
+
+[sub_resource type="BoxMesh" id="HandlePlate"]
+size = Vector3(0.054, 0.148, 0.014)
+material = SubResource("Brass")
+
+[sub_resource type="BoxMesh" id="Lever"]
+size = Vector3(0.109, 0.025, 0.029)
+material = SubResource("Brass")
+
+[sub_resource type="CylinderMesh" id="Stem"]
+top_radius = 0.018
+bottom_radius = 0.018
+height = 0.055
+radial_segments = 16
+material = SubResource("Brass")
+
+[node name="Door" type="Node3D"]
+
+[node name="Rebate" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.07, 0.006)
+mesh = SubResource("Rebate")
+
+[node name="Leaf" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.055, 0.027)
+mesh = SubResource("DoorLeaf")
+
+[node name="LeftJamb" type="MeshInstance3D" parent="."]
+position = Vector3(-0.521, 1.094, 0.036)
+mesh = SubResource("Jamb")
+
+[node name="RightJamb" type="MeshInstance3D" parent="."]
+position = Vector3(0.521, 1.094, 0.036)
+mesh = SubResource("Jamb")
+
+[node name="HeadCasing" type="MeshInstance3D" parent="."]
+position = Vector3(0, 2.151, 0.036)
+mesh = SubResource("Header")
+
+[node name="LowerPanel" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.55, 0.052)
+mesh = SubResource("Inset")
+
+[node name="LowerTopRail" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.9, 0.06)
+mesh = SubResource("Rail")
+
+[node name="LowerBottomRail" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.20000000000000007, 0.06)
+mesh = SubResource("Rail")
+
+[node name="LowerLeftStile" type="MeshInstance3D" parent="."]
+position = Vector3(-0.336, 0.55, 0.06)
+mesh = SubResource("Stile")
+
+[node name="LowerRightStile" type="MeshInstance3D" parent="."]
+position = Vector3(0.336, 0.55, 0.06)
+mesh = SubResource("Stile")
+
+[node name="UpperPanel" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.53, 0.052)
+mesh = SubResource("Inset")
+
+[node name="UpperTopRail" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.88, 0.06)
+mesh = SubResource("Rail")
+
+[node name="UpperBottomRail" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.1800000000000002, 0.06)
+mesh = SubResource("Rail")
+
+[node name="UpperLeftStile" type="MeshInstance3D" parent="."]
+position = Vector3(-0.336, 1.53, 0.06)
+mesh = SubResource("Stile")
+
+[node name="UpperRightStile" type="MeshInstance3D" parent="."]
+position = Vector3(0.336, 1.53, 0.06)
+mesh = SubResource("Stile")
+
+[node name="HandlePlate" type="MeshInstance3D" parent="."]
+position = Vector3(0.398, 1.044, 0.061)
+mesh = SubResource("HandlePlate")
+
+[node name="HandleStem" type="MeshInstance3D" parent="."]
+position = Vector3(0.398, 1.062, 0.087)
+mesh = SubResource("Stem")
+rotation = Vector3(1.5708, 0, 0)
+
+[node name="Handle" type="MeshInstance3D" parent="."]
+position = Vector3(0.361, 1.062, 0.108)
+mesh = SubResource("Lever")

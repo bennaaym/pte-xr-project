@@ -70,6 +70,10 @@ material = SubResource("TrimPaint")
 size = Vector3(0.03, 0.11, 6.8)
 material = SubResource("TrimPaint")
 
+[sub_resource type="BoxMesh" id="SkirtingByDoor"]
+size = Vector3(2.64, 0.11, 0.03)
+material = SubResource("TrimPaint")
+
 [sub_resource type="BoxMesh" id="CrownCross"]
 size = Vector3(6.4, 0.085, 0.07)
 material = SubResource("TrimPaint")
@@ -152,9 +156,13 @@ shape = SubResource("RightWallShape")
 position = Vector3(0, 0.055, -3.385)
 mesh = SubResource("SkirtingCross")
 
-[node name="SkirtingFront" type="MeshInstance3D" parent="."]
-position = Vector3(0, 0.055, 3.385)
-mesh = SubResource("SkirtingCross")
+[node name="SkirtingFrontLeft" type="MeshInstance3D" parent="."]
+position = Vector3(-1.88, 0.055, 3.385)
+mesh = SubResource("SkirtingByDoor")
+
+[node name="SkirtingFrontRight" type="MeshInstance3D" parent="."]
+position = Vector3(1.88, 0.055, 3.385)
+mesh = SubResource("SkirtingByDoor")
 
 [node name="SkirtingLeft" type="MeshInstance3D" parent="."]
 position = Vector3(-3.185, 0.055, 0)

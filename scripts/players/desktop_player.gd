@@ -88,7 +88,7 @@ func _physics_process(delta: float) -> void:
 			var held_tool := grab.held as WhiteboardTool
 			var placement := held_tool.placement_point(camera.global_position, reach, excluded) if held_tool else Vector3.INF
 			grab.drop(placement)
-		else:
+		elif not grab.press_switch_from_ray(camera.global_position, reach, excluded):
 			grab.pick_from_ray(camera.global_position, reach, excluded)
 	var tool := grab.held as WhiteboardTool
 	if not tool:

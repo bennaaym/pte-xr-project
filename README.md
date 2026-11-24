@@ -24,7 +24,8 @@ Desktop controls:
 - `Shift`: sprint
 - `Esc`: release/capture the mouse
 - Aim the crosshair at a book or the mug, then press `E` or left-click to pick it up. Press again to drop it.
-- `1`, `2`, `3`: neutral, warm, and cool lighting presets
+
+The three switches beside the door opposite the fireplace select Neutral, Warm, or Cool lighting. Aim and press `E` or click on desktop. On Quest, aim and pull the controller trigger, or pinch close to a switch with hand tracking. The illuminated switch shows the active preset.
 
 On Quest, use the left thumbstick to walk. Hold either controller's grip near a movable object or while pointing at it, then release the grip to drop it. With optical hand tracking active, pinch near the object and open your fingers to release it. The table stacks, mantel book, side-table book and mug, and two shelf books are movable. The rest of the bookshelf is scenery.
 
