@@ -1,4 +1,23 @@
-# Godot 4+ specific ignores
+# Godot generated data
 .godot/
+
+# Local Android/Gradle build products
+/.android/
 /android/
-/docs
+/builds/
+*.apk
+*.aab
+
+# Local tooling and extracted references
+/tmp/
+/.local_appdata/
+
+# Source research files are supplied locally; keep only project-authored docs.
+/docs/*
+!/docs/XR_CAPABILITIES.md
+
+# IDE and OS files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

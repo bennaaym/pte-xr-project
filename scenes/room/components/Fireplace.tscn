@@ -1,0 +1,606 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://materials/surface.gdshader" id="surface"]
+
+[ext_resource type="Shader" path="res://materials/flame.gdshader" id="flames"]
+
+[sub_resource type="ShaderMaterial" id="Limestone"]
+shader = ExtResource("surface")
+shader_parameter/base_color = Color(0.67, 0.59, 0.49, 1)
+shader_parameter/pattern = 3
+shader_parameter/detail = 0.24
+
+[sub_resource type="StandardMaterial3D" id="ChimneyPlaster"]
+albedo_color = Color(0.67, 0.6, 0.53, 1)
+roughness = 0.83
+
+[sub_resource type="StandardMaterial3D" id="Iron"]
+albedo_color = Color(0.093, 0.079, 0.067, 1)
+roughness = 0.66
+
+[sub_resource type="StandardMaterial3D" id="Firebox"]
+albedo_color = Color(0.105, 0.07, 0.05, 1)
+roughness = 0.83
+
+[sub_resource type="ShaderMaterial" id="CharredWood"]
+shader = ExtResource("surface")
+shader_parameter/base_color = Color(0.26, 0.15, 0.086, 1)
+
+[sub_resource type="BoxMesh" id="ChimneyBreastMesh"]
+size = Vector3(1.65, 1.54, 0.25)
+material = SubResource("ChimneyPlaster")
+
+[sub_resource type="BoxMesh" id="CorniceMesh"]
+size = Vector3(1.79, 0.055, 0.32)
+material = SubResource("Limestone")
+
+[sub_resource type="BoxMesh" id="HearthMesh"]
+size = Vector3(1.79, 0.145, 0.68)
+material = SubResource("Limestone")
+
+[sub_resource type="BoxMesh" id="HearthStepMesh"]
+size = Vector3(1.72, 0.047, 0.63)
+material = SubResource("Limestone")
+
+[sub_resource type="BoxMesh" id="MantelMesh"]
+size = Vector3(1.83, 0.075, 0.49)
+material = SubResource("Limestone")
+
+[sub_resource type="BoxMesh" id="MantelLipMesh"]
+size = Vector3(1.73, 0.049, 0.406)
+material = SubResource("Limestone")
+
+[sub_resource type="BoxMesh" id="LintelMesh"]
+size = Vector3(1.58, 0.22, 0.34)
+material = SubResource("Limestone")
+
+[sub_resource type="BoxMesh" id="LeftJambMesh"]
+size = Vector3(0.24, 0.91, 0.34)
+material = SubResource("Limestone")
+
+[sub_resource type="BoxMesh" id="RightJambMesh"]
+size = Vector3(0.24, 0.91, 0.34)
+material = SubResource("Limestone")
+
+[sub_resource type="BoxMesh" id="FireboxBackMesh"]
+size = Vector3(1.13, 0.92, 0.08)
+material = SubResource("Firebox")
+
+[sub_resource type="BoxMesh" id="LeftIronMesh"]
+size = Vector3(0.063, 0.8, 0.11)
+material = SubResource("Iron")
+
+[sub_resource type="BoxMesh" id="RightIronMesh"]
+size = Vector3(0.063, 0.8, 0.11)
+material = SubResource("Iron")
+
+[sub_resource type="BoxMesh" id="TopIronMesh"]
+size = Vector3(1.07, 0.072, 0.11)
+material = SubResource("Iron")
+
+[sub_resource type="BoxMesh" id="BottomIronMesh"]
+size = Vector3(1.07, 0.078, 0.11)
+material = SubResource("Iron")
+
+[sub_resource type="StandardMaterial3D" id="Brick0_0"]
+albedo_color = Color(0.23, 0.15, 0.103, 1)
+roughness = 0.83
+
+[sub_resource type="BoxMesh" id="BrickMesh0_0"]
+size = Vector3(0.175, 0.1, 0.016)
+material = SubResource("Brick0_0")
+
+[sub_resource type="StandardMaterial3D" id="Brick0_1"]
+albedo_color = Color(0.25, 0.15, 0.103, 1)
+roughness = 0.83
+
+[sub_resource type="BoxMesh" id="BrickMesh0_1"]
+size = Vector3(0.175, 0.1, 0.016)
+material = SubResource("Brick0_1")
+
+[sub_resource type="StandardMaterial3D" id="Brick0_2"]
+albedo_color = Color(0.27, 0.15, 0.103, 1)
+roughness = 0.83
+
+[sub_resource type="BoxMesh" id="BrickMesh0_2"]
+size = Vector3(0.175, 0.1, 0.016)
+material = SubResource("Brick0_2")
+
+[sub_resource type="StandardMaterial3D" id="Brick0_3"]
+albedo_color = Color(0.23, 0.15, 0.103, 1)
+roughness = 0.83
+
+[sub_resource type="BoxMesh" id="BrickMesh0_3"]
+size = Vector3(0.175, 0.1, 0.016)
+material = SubResource("Brick0_3")
+
+[sub_resource type="StandardMaterial3D" id="Brick0_4"]
+albedo_color = Color(0.25, 0.15, 0.103, 1)
+roughness = 0.83
+
+[sub_resource type="BoxMesh" id="BrickMesh0_4"]
+size = Vector3(0.175, 0.1, 0.016)
+material = SubResource("Brick0_4")
+
+[sub_resource type="StandardMaterial3D" id="Brick1_0"]
+albedo_color = Color(0.25, 0.15, 0.103, 1)
+roughness = 0.83
+
+[sub_resource type="BoxMesh" id="BrickMesh1_0"]
+size = Vector3(0.175, 0.1, 0.016)
+material = SubResource("Brick1_0")
+
+[sub_resource type="StandardMaterial3D" id="Brick1_1"]
+albedo_color = Color(0.27, 0.15, 0.103, 1)
+roughness = 0.83
+
+[sub_resource type="BoxMesh" id="BrickMesh1_1"]
+size = Vector3(0.175, 0.1, 0.016)
+material = SubResource("Brick1_1")
+
+[sub_resource type="StandardMaterial3D" id="Brick1_2"]
+albedo_color = Color(0.23, 0.15, 0.103, 1)
+roughness = 0.83
+
+[sub_resource type="BoxMesh" id="BrickMesh1_2"]
+size = Vector3(0.175, 0.1, 0.016)
+material = SubResource("Brick1_2")
+
+[sub_resource type="StandardMaterial3D" id="Brick1_3"]
+albedo_color = Color(0.25, 0.15, 0.103, 1)
+roughness = 0.83
+
+[sub_resource type="BoxMesh" id="BrickMesh1_3"]
+size = Vector3(0.175, 0.1, 0.016)
+material = SubResource("Brick1_3")
+
+[sub_resource type="StandardMaterial3D" id="Brick1_4"]
+albedo_color = Color(0.27, 0.15, 0.103, 1)
+roughness = 0.83
+
+[sub_resource type="BoxMesh" id="BrickMesh1_4"]
+size = Vector3(0.175, 0.1, 0.016)
+material = SubResource("Brick1_4")
+
+[sub_resource type="StandardMaterial3D" id="Brick2_0"]
+albedo_color = Color(0.27, 0.15, 0.103, 1)
+roughness = 0.83
+
+[sub_resource type="BoxMesh" id="BrickMesh2_0"]
+size = Vector3(0.175, 0.1, 0.016)
+material = SubResource("Brick2_0")
+
+[sub_resource type="StandardMaterial3D" id="Brick2_1"]
+albedo_color = Color(0.23, 0.15, 0.103, 1)
+roughness = 0.83
+
+[sub_resource type="BoxMesh" id="BrickMesh2_1"]
+size = Vector3(0.175, 0.1, 0.016)
+material = SubResource("Brick2_1")
+
+[sub_resource type="StandardMaterial3D" id="Brick2_2"]
+albedo_color = Color(0.25, 0.15, 0.103, 1)
+roughness = 0.83
+
+[sub_resource type="BoxMesh" id="BrickMesh2_2"]
+size = Vector3(0.175, 0.1, 0.016)
+material = SubResource("Brick2_2")
+
+[sub_resource type="StandardMaterial3D" id="Brick2_3"]
+albedo_color = Color(0.27, 0.15, 0.103, 1)
+roughness = 0.83
+
+[sub_resource type="BoxMesh" id="BrickMesh2_3"]
+size = Vector3(0.175, 0.1, 0.016)
+material = SubResource("Brick2_3")
+
+[sub_resource type="StandardMaterial3D" id="Brick2_4"]
+albedo_color = Color(0.23, 0.15, 0.103, 1)
+roughness = 0.83
+
+[sub_resource type="BoxMesh" id="BrickMesh2_4"]
+size = Vector3(0.175, 0.1, 0.016)
+material = SubResource("Brick2_4")
+
+[sub_resource type="StandardMaterial3D" id="Brick3_0"]
+albedo_color = Color(0.23, 0.15, 0.103, 1)
+roughness = 0.83
+
+[sub_resource type="BoxMesh" id="BrickMesh3_0"]
+size = Vector3(0.175, 0.1, 0.016)
+material = SubResource("Brick3_0")
+
+[sub_resource type="StandardMaterial3D" id="Brick3_1"]
+albedo_color = Color(0.25, 0.15, 0.103, 1)
+roughness = 0.83
+
+[sub_resource type="BoxMesh" id="BrickMesh3_1"]
+size = Vector3(0.175, 0.1, 0.016)
+material = SubResource("Brick3_1")
+
+[sub_resource type="StandardMaterial3D" id="Brick3_2"]
+albedo_color = Color(0.27, 0.15, 0.103, 1)
+roughness = 0.83
+
+[sub_resource type="BoxMesh" id="BrickMesh3_2"]
+size = Vector3(0.175, 0.1, 0.016)
+material = SubResource("Brick3_2")
+
+[sub_resource type="StandardMaterial3D" id="Brick3_3"]
+albedo_color = Color(0.23, 0.15, 0.103, 1)
+roughness = 0.83
+
+[sub_resource type="BoxMesh" id="BrickMesh3_3"]
+size = Vector3(0.175, 0.1, 0.016)
+material = SubResource("Brick3_3")
+
+[sub_resource type="StandardMaterial3D" id="Brick3_4"]
+albedo_color = Color(0.25, 0.15, 0.103, 1)
+roughness = 0.83
+
+[sub_resource type="BoxMesh" id="BrickMesh3_4"]
+size = Vector3(0.175, 0.1, 0.016)
+material = SubResource("Brick3_4")
+
+[sub_resource type="StandardMaterial3D" id="Brick4_0"]
+albedo_color = Color(0.25, 0.15, 0.103, 1)
+roughness = 0.83
+
+[sub_resource type="BoxMesh" id="BrickMesh4_0"]
+size = Vector3(0.175, 0.1, 0.016)
+material = SubResource("Brick4_0")
+
+[sub_resource type="StandardMaterial3D" id="Brick4_1"]
+albedo_color = Color(0.27, 0.15, 0.103, 1)
+roughness = 0.83
+
+[sub_resource type="BoxMesh" id="BrickMesh4_1"]
+size = Vector3(0.175, 0.1, 0.016)
+material = SubResource("Brick4_1")
+
+[sub_resource type="StandardMaterial3D" id="Brick4_2"]
+albedo_color = Color(0.23, 0.15, 0.103, 1)
+roughness = 0.83
+
+[sub_resource type="BoxMesh" id="BrickMesh4_2"]
+size = Vector3(0.175, 0.1, 0.016)
+material = SubResource("Brick4_2")
+
+[sub_resource type="StandardMaterial3D" id="Brick4_3"]
+albedo_color = Color(0.25, 0.15, 0.103, 1)
+roughness = 0.83
+
+[sub_resource type="BoxMesh" id="BrickMesh4_3"]
+size = Vector3(0.175, 0.1, 0.016)
+material = SubResource("Brick4_3")
+
+[sub_resource type="StandardMaterial3D" id="Brick4_4"]
+albedo_color = Color(0.27, 0.15, 0.103, 1)
+roughness = 0.83
+
+[sub_resource type="BoxMesh" id="BrickMesh4_4"]
+size = Vector3(0.175, 0.1, 0.016)
+material = SubResource("Brick4_4")
+
+[sub_resource type="StandardMaterial3D" id="Brick5_0"]
+albedo_color = Color(0.27, 0.15, 0.103, 1)
+roughness = 0.83
+
+[sub_resource type="BoxMesh" id="BrickMesh5_0"]
+size = Vector3(0.175, 0.1, 0.016)
+material = SubResource("Brick5_0")
+
+[sub_resource type="StandardMaterial3D" id="Brick5_1"]
+albedo_color = Color(0.23, 0.15, 0.103, 1)
+roughness = 0.83
+
+[sub_resource type="BoxMesh" id="BrickMesh5_1"]
+size = Vector3(0.175, 0.1, 0.016)
+material = SubResource("Brick5_1")
+
+[sub_resource type="StandardMaterial3D" id="Brick5_2"]
+albedo_color = Color(0.25, 0.15, 0.103, 1)
+roughness = 0.83
+
+[sub_resource type="BoxMesh" id="BrickMesh5_2"]
+size = Vector3(0.175, 0.1, 0.016)
+material = SubResource("Brick5_2")
+
+[sub_resource type="StandardMaterial3D" id="Brick5_3"]
+albedo_color = Color(0.27, 0.15, 0.103, 1)
+roughness = 0.83
+
+[sub_resource type="BoxMesh" id="BrickMesh5_3"]
+size = Vector3(0.175, 0.1, 0.016)
+material = SubResource("Brick5_3")
+
+[sub_resource type="StandardMaterial3D" id="Brick5_4"]
+albedo_color = Color(0.23, 0.15, 0.103, 1)
+roughness = 0.83
+
+[sub_resource type="BoxMesh" id="BrickMesh5_4"]
+size = Vector3(0.175, 0.1, 0.016)
+material = SubResource("Brick5_4")
+
+[sub_resource type="ShaderMaterial" id="Flame"]
+shader = ExtResource("flames")
+
+[sub_resource type="QuadMesh" id="Fire"]
+material = SubResource("Flame")
+size = Vector2(0.83, 0.58)
+
+[sub_resource type="CylinderMesh" id="Log"]
+material = SubResource("CharredWood")
+top_radius = 0.048
+bottom_radius = 0.06
+height = 0.48
+radial_segments = 10
+
+[sub_resource type="BoxMesh" id="GrateMesh"]
+size = Vector3(0.91, 0.033, 0.035)
+material = SubResource("Iron")
+
+[sub_resource type="BoxMesh" id="GratePinMesh"]
+size = Vector3(0.018, 0.079, 0.023)
+material = SubResource("Iron")
+
+[sub_resource type="BoxShape3D" id="HearthShape"]
+size = Vector3(1.79, 0.2, 0.68)
+
+[sub_resource type="BoxShape3D" id="SurroundShape"]
+size = Vector3(1.63, 1.13, 0.45)
+
+[node name="Fireplace" type="Node3D"]
+
+[node name="ChimneyBreast" type="MeshInstance3D" parent="."]
+position = Vector3(0, 2.13, -0.08)
+mesh = SubResource("ChimneyBreastMesh")
+
+[node name="Cornice" type="MeshInstance3D" parent="."]
+position = Vector3(0, 2.864, -0.051)
+mesh = SubResource("CorniceMesh")
+
+[node name="Hearth" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.072, 0.17)
+mesh = SubResource("HearthMesh")
+
+[node name="HearthStep" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.163, 0.175)
+mesh = SubResource("HearthStepMesh")
+
+[node name="Mantel" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.35, 0.115)
+mesh = SubResource("MantelMesh")
+
+[node name="MantelLip" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.294, 0.093)
+mesh = SubResource("MantelLipMesh")
+
+[node name="Lintel" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.16, 0.072)
+mesh = SubResource("LintelMesh")
+
+[node name="LeftJamb" type="MeshInstance3D" parent="."]
+position = Vector3(-0.674, 0.64, 0.07)
+mesh = SubResource("LeftJambMesh")
+
+[node name="RightJamb" type="MeshInstance3D" parent="."]
+position = Vector3(0.674, 0.64, 0.07)
+mesh = SubResource("RightJambMesh")
+
+[node name="FireboxBack" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.64, -0.09)
+mesh = SubResource("FireboxBackMesh")
+
+[node name="LeftIron" type="MeshInstance3D" parent="."]
+position = Vector3(-0.503, 0.604, 0.159)
+mesh = SubResource("LeftIronMesh")
+
+[node name="RightIron" type="MeshInstance3D" parent="."]
+position = Vector3(0.503, 0.604, 0.159)
+mesh = SubResource("RightIronMesh")
+
+[node name="TopIron" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.98, 0.159)
+mesh = SubResource("TopIronMesh")
+
+[node name="BottomIron" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.225, 0.159)
+mesh = SubResource("BottomIronMesh")
+
+[node name="Brick0_0" type="MeshInstance3D" parent="."]
+position = Vector3(-0.366, 0.31, -0.045)
+mesh = SubResource("BrickMesh0_0")
+
+[node name="Brick0_1" type="MeshInstance3D" parent="."]
+position = Vector3(-0.183, 0.31, -0.045)
+mesh = SubResource("BrickMesh0_1")
+
+[node name="Brick0_2" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.31, -0.045)
+mesh = SubResource("BrickMesh0_2")
+
+[node name="Brick0_3" type="MeshInstance3D" parent="."]
+position = Vector3(0.183, 0.31, -0.045)
+mesh = SubResource("BrickMesh0_3")
+
+[node name="Brick0_4" type="MeshInstance3D" parent="."]
+position = Vector3(0.366, 0.31, -0.045)
+mesh = SubResource("BrickMesh0_4")
+
+[node name="Brick1_0" type="MeshInstance3D" parent="."]
+position = Vector3(-0.321, 0.418, -0.045)
+mesh = SubResource("BrickMesh1_0")
+
+[node name="Brick1_1" type="MeshInstance3D" parent="."]
+position = Vector3(-0.138, 0.418, -0.045)
+mesh = SubResource("BrickMesh1_1")
+
+[node name="Brick1_2" type="MeshInstance3D" parent="."]
+position = Vector3(0.045, 0.418, -0.045)
+mesh = SubResource("BrickMesh1_2")
+
+[node name="Brick1_3" type="MeshInstance3D" parent="."]
+position = Vector3(0.22799999999999998, 0.418, -0.045)
+mesh = SubResource("BrickMesh1_3")
+
+[node name="Brick1_4" type="MeshInstance3D" parent="."]
+position = Vector3(0.411, 0.418, -0.045)
+mesh = SubResource("BrickMesh1_4")
+
+[node name="Brick2_0" type="MeshInstance3D" parent="."]
+position = Vector3(-0.366, 0.526, -0.045)
+mesh = SubResource("BrickMesh2_0")
+
+[node name="Brick2_1" type="MeshInstance3D" parent="."]
+position = Vector3(-0.183, 0.526, -0.045)
+mesh = SubResource("BrickMesh2_1")
+
+[node name="Brick2_2" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.526, -0.045)
+mesh = SubResource("BrickMesh2_2")
+
+[node name="Brick2_3" type="MeshInstance3D" parent="."]
+position = Vector3(0.183, 0.526, -0.045)
+mesh = SubResource("BrickMesh2_3")
+
+[node name="Brick2_4" type="MeshInstance3D" parent="."]
+position = Vector3(0.366, 0.526, -0.045)
+mesh = SubResource("BrickMesh2_4")
+
+[node name="Brick3_0" type="MeshInstance3D" parent="."]
+position = Vector3(-0.321, 0.634, -0.045)
+mesh = SubResource("BrickMesh3_0")
+
+[node name="Brick3_1" type="MeshInstance3D" parent="."]
+position = Vector3(-0.138, 0.634, -0.045)
+mesh = SubResource("BrickMesh3_1")
+
+[node name="Brick3_2" type="MeshInstance3D" parent="."]
+position = Vector3(0.045, 0.634, -0.045)
+mesh = SubResource("BrickMesh3_2")
+
+[node name="Brick3_3" type="MeshInstance3D" parent="."]
+position = Vector3(0.22799999999999998, 0.634, -0.045)
+mesh = SubResource("BrickMesh3_3")
+
+[node name="Brick3_4" type="MeshInstance3D" parent="."]
+position = Vector3(0.411, 0.634, -0.045)
+mesh = SubResource("BrickMesh3_4")
+
+[node name="Brick4_0" type="MeshInstance3D" parent="."]
+position = Vector3(-0.366, 0.742, -0.045)
+mesh = SubResource("BrickMesh4_0")
+
+[node name="Brick4_1" type="MeshInstance3D" parent="."]
+position = Vector3(-0.183, 0.742, -0.045)
+mesh = SubResource("BrickMesh4_1")
+
+[node name="Brick4_2" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.742, -0.045)
+mesh = SubResource("BrickMesh4_2")
+
+[node name="Brick4_3" type="MeshInstance3D" parent="."]
+position = Vector3(0.183, 0.742, -0.045)
+mesh = SubResource("BrickMesh4_3")
+
+[node name="Brick4_4" type="MeshInstance3D" parent="."]
+position = Vector3(0.366, 0.742, -0.045)
+mesh = SubResource("BrickMesh4_4")
+
+[node name="Brick5_0" type="MeshInstance3D" parent="."]
+position = Vector3(-0.321, 0.8500000000000001, -0.045)
+mesh = SubResource("BrickMesh5_0")
+
+[node name="Brick5_1" type="MeshInstance3D" parent="."]
+position = Vector3(-0.138, 0.8500000000000001, -0.045)
+mesh = SubResource("BrickMesh5_1")
+
+[node name="Brick5_2" type="MeshInstance3D" parent="."]
+position = Vector3(0.045, 0.8500000000000001, -0.045)
+mesh = SubResource("BrickMesh5_2")
+
+[node name="Brick5_3" type="MeshInstance3D" parent="."]
+position = Vector3(0.22799999999999998, 0.8500000000000001, -0.045)
+mesh = SubResource("BrickMesh5_3")
+
+[node name="Brick5_4" type="MeshInstance3D" parent="."]
+position = Vector3(0.411, 0.8500000000000001, -0.045)
+mesh = SubResource("BrickMesh5_4")
+
+[node name="Flames" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.52, 0.091)
+mesh = SubResource("Fire")
+cast_shadow = 0
+
+[node name="Log0" type="MeshInstance3D" parent="."]
+position = Vector3(-0.22, 0.26, 0.112)
+mesh = SubResource("Log")
+rotation = Vector3(0, 0.17, 1.48)
+
+[node name="Log1" type="MeshInstance3D" parent="."]
+position = Vector3(-0.07, 0.301, 0.112)
+mesh = SubResource("Log")
+rotation = Vector3(0.12, -0.06999999999999998, 1.74)
+
+[node name="Log2" type="MeshInstance3D" parent="."]
+position = Vector3(0.07999999999999999, 0.26, 0.112)
+mesh = SubResource("Log")
+rotation = Vector3(0.24, -0.30999999999999994, 1.48)
+
+[node name="Log3" type="MeshInstance3D" parent="."]
+position = Vector3(0.22999999999999995, 0.301, 0.112)
+mesh = SubResource("Log")
+rotation = Vector3(0.36, -0.5499999999999999, 1.74)
+
+[node name="Grate" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.275, 0.226)
+mesh = SubResource("GrateMesh")
+
+[node name="GratePin0" type="MeshInstance3D" parent="."]
+position = Vector3(-0.411, 0.294, 0.228)
+mesh = SubResource("GratePinMesh")
+
+[node name="GratePin1" type="MeshInstance3D" parent="."]
+position = Vector3(-0.309, 0.294, 0.228)
+mesh = SubResource("GratePinMesh")
+
+[node name="GratePin2" type="MeshInstance3D" parent="."]
+position = Vector3(-0.207, 0.294, 0.228)
+mesh = SubResource("GratePinMesh")
+
+[node name="GratePin3" type="MeshInstance3D" parent="."]
+position = Vector3(-0.10499999999999998, 0.294, 0.228)
+mesh = SubResource("GratePinMesh")
+
+[node name="GratePin4" type="MeshInstance3D" parent="."]
+position = Vector3(-0.0030000000000000027, 0.294, 0.228)
+mesh = SubResource("GratePinMesh")
+
+[node name="GratePin5" type="MeshInstance3D" parent="."]
+position = Vector3(0.09900000000000003, 0.294, 0.228)
+mesh = SubResource("GratePinMesh")
+
+[node name="GratePin6" type="MeshInstance3D" parent="."]
+position = Vector3(0.201, 0.294, 0.228)
+mesh = SubResource("GratePinMesh")
+
+[node name="GratePin7" type="MeshInstance3D" parent="."]
+position = Vector3(0.303, 0.294, 0.228)
+mesh = SubResource("GratePinMesh")
+
+[node name="GratePin8" type="MeshInstance3D" parent="."]
+position = Vector3(0.40499999999999997, 0.294, 0.228)
+mesh = SubResource("GratePinMesh")
+
+[node name="HearthCollision" type="StaticBody3D" parent="."]
+position = Vector3(0, 0.10, 0.17)
+
+[node name="Shape" type="CollisionShape3D" parent="HearthCollision"]
+shape = SubResource("HearthShape")
+
+[node name="SurroundCollision" type="StaticBody3D" parent="."]
+position = Vector3(0, 0.77, 0.035)
+
+[node name="Shape" type="CollisionShape3D" parent="SurroundCollision"]
+shape = SubResource("SurroundShape")

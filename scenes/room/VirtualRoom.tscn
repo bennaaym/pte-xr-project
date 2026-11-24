@@ -1,0 +1,452 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://materials/surface.gdshader" id="surface"]
+
+[ext_resource type="PackedScene" path="res://scenes/room/components/RoomShell.tscn" id="Shell"]
+
+[ext_resource type="PackedScene" path="res://scenes/room/components/Fireplace.tscn" id="Hearth"]
+
+[ext_resource type="PackedScene" path="res://scenes/room/components/Bookshelf.tscn" id="Shelf"]
+
+[ext_resource type="PackedScene" path="res://scenes/room/components/Chair.tscn" id="Chair"]
+
+[ext_resource type="PackedScene" path="res://scenes/room/components/CoffeeTable.tscn" id="Table"]
+
+[ext_resource type="PackedScene" path="res://scenes/room/components/Book.tscn" id="Book"]
+
+[sub_resource type="ShaderMaterial" id="WovenRug"]
+shader = ExtResource("surface")
+shader_parameter/base_color = Color(0.55, 0.49, 0.4, 1)
+shader_parameter/pattern = 2
+shader_parameter/detail = 0.33
+
+[sub_resource type="StandardMaterial3D" id="RugBinding"]
+albedo_color = Color(0.42, 0.36, 0.27, 1)
+roughness = 0.83
+
+[sub_resource type="StandardMaterial3D" id="DarkBronze"]
+albedo_color = Color(0.24, 0.17, 0.1, 1)
+roughness = 0.55
+
+[sub_resource type="StandardMaterial3D" id="LampLinen"]
+albedo_color = Color(0.89, 0.76, 0.55, 1)
+roughness = 0.92
+emission_enabled = true
+emission = Color(0.89, 0.76, 0.55, 1)
+emission_energy_multiplier = 0.37
+
+[sub_resource type="ShaderMaterial" id="Walnut"]
+shader = ExtResource("surface")
+shader_parameter/base_color = Color(0.44, 0.27, 0.15, 1)
+
+[sub_resource type="StandardMaterial3D" id="Pottery"]
+albedo_color = Color(0.77, 0.72, 0.62, 1)
+roughness = 0.83
+
+[sub_resource type="StandardMaterial3D" id="Soil"]
+albedo_color = Color(0.16, 0.095, 0.054, 1)
+roughness = 0.83
+
+[sub_resource type="StandardMaterial3D" id="Leaf0"]
+albedo_color = Color(0.23, 0.38, 0.13, 1)
+roughness = 0.83
+
+[sub_resource type="StandardMaterial3D" id="Leaf1"]
+albedo_color = Color(0.33, 0.47, 0.18, 1)
+roughness = 0.83
+
+[sub_resource type="StandardMaterial3D" id="Leaf2"]
+albedo_color = Color(0.17, 0.29, 0.1, 1)
+roughness = 0.83
+
+[sub_resource type="BoxMesh" id="RugEdge"]
+size = Vector3(2.76, 0.011, 2.48)
+material = SubResource("RugBinding")
+
+[sub_resource type="BoxMesh" id="RugPile"]
+size = Vector3(2.71, 0.012, 2.43)
+material = SubResource("WovenRug")
+
+[sub_resource type="CylinderMesh" id="LampBase"]
+material = SubResource("DarkBronze")
+top_radius = 0.163
+bottom_radius = 0.182
+height = 0.04
+radial_segments = 28
+
+[sub_resource type="CylinderMesh" id="LampStem"]
+material = SubResource("DarkBronze")
+top_radius = 0.014
+bottom_radius = 0.017
+height = 1.48
+radial_segments = 16
+
+[sub_resource type="CylinderMesh" id="LampShade"]
+material = SubResource("LampLinen")
+top_radius = 0.22
+bottom_radius = 0.257
+height = 0.3
+radial_segments = 28
+
+[sub_resource type="BoxShape3D" id="LampShape"]
+size = Vector3(0.3, 1.52, 0.3)
+
+[sub_resource type="CylinderMesh" id="SideTop"]
+material = SubResource("Walnut")
+top_radius = 0.29
+bottom_radius = 0.28
+height = 0.055
+radial_segments = 28
+
+[sub_resource type="CylinderShape3D" id="SideShape"]
+radius = 0.29
+height = 0.055
+
+[sub_resource type="CylinderMesh" id="SideLeg"]
+material = SubResource("Walnut")
+top_radius = 0.028
+bottom_radius = 0.018
+height = 0.53
+radial_segments = 12
+
+[sub_resource type="CylinderMesh" id="MugClay"]
+material = SubResource("Pottery")
+top_radius = 0.046
+bottom_radius = 0.039
+height = 0.118
+radial_segments = 24
+
+[sub_resource type="StandardMaterial3D" id="Coffee"]
+albedo_color = Color(0.14, 0.081, 0.036, 1)
+roughness = 0.36
+
+[sub_resource type="CylinderMesh" id="Drink"]
+material = SubResource("Coffee")
+top_radius = 0.041
+bottom_radius = 0.041
+height = 0.003
+radial_segments = 22
+
+[sub_resource type="TorusMesh" id="Handle"]
+material = SubResource("Pottery")
+inner_radius = 0.018
+outer_radius = 0.031
+rings = 20
+ring_segments = 10
+
+[sub_resource type="CylinderShape3D" id="CupShape"]
+radius = 0.046
+height = 0.118
+
+[sub_resource type="CylinderMesh" id="PlantPot"]
+material = SubResource("Pottery")
+top_radius = 0.118
+bottom_radius = 0.085
+height = 0.15
+radial_segments = 28
+
+[sub_resource type="CylinderMesh" id="PlantSoil"]
+material = SubResource("Soil")
+top_radius = 0.108
+bottom_radius = 0.108
+height = 0.008
+radial_segments = 28
+
+[sub_resource type="SphereMesh" id="LeafShape0"]
+material = SubResource("Leaf0")
+radius = 0.5
+height = 1.0
+radial_segments = 12
+rings = 6
+
+[sub_resource type="SphereMesh" id="LeafShape1"]
+material = SubResource("Leaf1")
+radius = 0.5
+height = 1.0
+radial_segments = 12
+rings = 6
+
+[sub_resource type="SphereMesh" id="LeafShape2"]
+material = SubResource("Leaf2")
+radius = 0.5
+height = 1.0
+radial_segments = 12
+rings = 6
+
+[node name="VirtualRoom" type="Node3D"]
+
+[node name="RoomShell" parent="." instance=ExtResource("Shell")]
+position = Vector3(0, 0, 0)
+
+[node name="Fireplace" parent="." instance=ExtResource("Hearth")]
+position = Vector3(0, 0, -3.18)
+
+[node name="Bookshelf" parent="." instance=ExtResource("Shelf")]
+position = Vector3(-2.94, 0, -1.59)
+rotation = Vector3(0, 1.5707963267948966, 0)
+
+[node name="Chair" parent="." instance=ExtResource("Chair")]
+position = Vector3(1.53, 0, -1.88)
+rotation = Vector3(0, -0.31, 0)
+
+[node name="Table" parent="." instance=ExtResource("Table")]
+position = Vector3(-0.31, 0, 0.25)
+
+[node name="RugBinding" type="MeshInstance3D" parent="."]
+position = Vector3(-0.29, 0.008, 0.31)
+mesh = SubResource("RugEdge")
+
+[node name="Rug" type="MeshInstance3D" parent="."]
+position = Vector3(-0.29, 0.01, 0.31)
+mesh = SubResource("RugPile")
+
+[node name="TableBook01" parent="." instance=ExtResource("Book")]
+position = Vector3(-0.32, 0.55, 0.19)
+rotation = Vector3(0, 0.21, 0)
+
+[node name="TableBook02" parent="." instance=ExtResource("Book")]
+position = Vector3(-0.3, 0.597, 0.18)
+rotation = Vector3(0, 0.06, 0)
+
+[node name="MantelBook" parent="." instance=ExtResource("Book")]
+position = Vector3(-0.55, 1.415, -2.99)
+rotation = Vector3(0, 1.49, 0)
+
+[node name="FloorLamp" type="StaticBody3D" parent="."]
+position = Vector3(2.13, 0, -2.63)
+
+[node name="Base" type="MeshInstance3D" parent="FloorLamp"]
+position = Vector3(0, 0.025, 0)
+mesh = SubResource("LampBase")
+
+[node name="Stem" type="MeshInstance3D" parent="FloorLamp"]
+position = Vector3(0, 0.77, 0)
+mesh = SubResource("LampStem")
+
+[node name="Shade" type="MeshInstance3D" parent="FloorLamp"]
+position = Vector3(0, 1.575, 0)
+mesh = SubResource("LampShade")
+
+[node name="Collision" type="CollisionShape3D" parent="FloorLamp"]
+position = Vector3(0, 0.76, 0)
+shape = SubResource("LampShape")
+
+[node name="SideTable" type="StaticBody3D" parent="."]
+position = Vector3(2.48, 0, -1.52)
+
+[node name="Top" type="MeshInstance3D" parent="SideTable"]
+position = Vector3(0, 0.54, 0)
+mesh = SubResource("SideTop")
+
+[node name="Collision" type="CollisionShape3D" parent="SideTable"]
+position = Vector3(0, 0.54, 0)
+shape = SubResource("SideShape")
+
+[node name="Leg0" type="MeshInstance3D" parent="SideTable"]
+position = Vector3(0.185, 0.262, 0)
+mesh = SubResource("SideLeg")
+rotation = Vector3(0, 0, -0.13)
+
+[node name="Leg1" type="MeshInstance3D" parent="SideTable"]
+position = Vector3(-0.09250078466749402, 0.262, 0.16021424666957024)
+mesh = SubResource("SideLeg")
+rotation = Vector3(0.11258298414618449, 0, 0.06500055138796877)
+
+[node name="Leg2" type="MeshInstance3D" parent="SideTable"]
+position = Vector3(-0.0924984306583557, 0.262, -0.16021560574969393)
+mesh = SubResource("SideLeg")
+rotation = Vector3(-0.11258393917546061, 0, 0.0649988972193851)
+
+[node name="SideTableBook" parent="." instance=ExtResource("Book")]
+position = Vector3(2.49, 0.594, -1.53)
+rotation = Vector3(0, -0.12, 0)
+
+[node name="Mug" type="RigidBody3D" parent="." groups=["pickup"]]
+position = Vector3(2.63, 0.628, -1.39)
+collision_layer = 2
+collision_mask = 3
+mass = 0.18
+continuous_cd = true
+
+[node name="Cup" type="MeshInstance3D" parent="Mug"]
+position = Vector3(0, 0, 0)
+mesh = SubResource("MugClay")
+
+[node name="Coffee" type="MeshInstance3D" parent="Mug"]
+position = Vector3(0, 0.059, 0)
+mesh = SubResource("Drink")
+
+[node name="Handle" type="MeshInstance3D" parent="Mug"]
+position = Vector3(0.049, 0.005, 0)
+mesh = SubResource("Handle")
+rotation = Vector3(1.5708, 0, 0)
+
+[node name="Collision" type="CollisionShape3D" parent="Mug"]
+shape = SubResource("CupShape")
+
+[node name="MantelPlant" type="Node3D" parent="."]
+position = Vector3(0.6, 1.389, -2.99)
+
+[node name="Pot" type="MeshInstance3D" parent="MantelPlant"]
+position = Vector3(0, 0.075, 0)
+mesh = SubResource("PlantPot")
+
+[node name="Soil" type="MeshInstance3D" parent="MantelPlant"]
+position = Vector3(0, 0.151, 0)
+mesh = SubResource("PlantSoil")
+
+[node name="Leaf0" type="MeshInstance3D" parent="MantelPlant"]
+position = Vector3(0.055, 0.19, 0)
+mesh = SubResource("LeafShape0")
+scale = Vector3(0.075, 0.014, 0.14)
+rotation = Vector3(0.26, 0, 0)
+
+[node name="Leaf1" type="MeshInstance3D" parent="MantelPlant"]
+position = Vector3(-0.06193880249962573, 0.23299999999999998, 0.05674138476378911)
+mesh = SubResource("LeafShape1")
+scale = Vector3(0.075, 0.014, 0.14)
+rotation = Vector3(0.54, 2.39996, 0)
+
+[node name="Leaf2" type="MeshInstance3D" parent="MantelPlant"]
+position = Vector3(0.009878379768963582, 0.276, -0.11256739142904633)
+mesh = SubResource("LeafShape2")
+scale = Vector3(0.075, 0.014, 0.14)
+rotation = Vector3(0.8200000000000001, 4.79992, 0)
+
+[node name="Leaf3" type="MeshInstance3D" parent="MantelPlant"]
+position = Vector3(0.08639941014196928, 0.319, 0.112690469548759)
+mesh = SubResource("LeafShape0")
+scale = Vector3(0.075, 0.014, 0.14)
+rotation = Vector3(0.26, 7.19988, 0)
+
+[node name="Leaf4" type="MeshInstance3D" parent="MantelPlant"]
+position = Vector3(-0.16838639076622486, 0.19, -0.029782938147943604)
+mesh = SubResource("LeafShape1")
+scale = Vector3(0.075, 0.014, 0.14)
+rotation = Vector3(0.54, 9.59984, 0)
+
+[node name="Leaf5" type="MeshInstance3D" parent="MantelPlant"]
+position = Vector3(0.046406064499989075, 0.23299999999999998, -0.029520792293277868)
+mesh = SubResource("LeafShape2")
+scale = Vector3(0.075, 0.014, 0.14)
+rotation = Vector3(0.8200000000000001, 11.9998, 0)
+
+[node name="Leaf6" type="MeshInstance3D" parent="MantelPlant"]
+position = Vector3(-0.02180518963281702, 0.276, 0.081120488811871)
+mesh = SubResource("LeafShape0")
+scale = Vector3(0.075, 0.014, 0.14)
+rotation = Vector3(0.26, 14.39976, 0)
+
+[node name="Leaf7" type="MeshInstance3D" parent="MantelPlant"]
+position = Vector3(-0.052084760957437685, 0.319, -0.10028049499282787)
+mesh = SubResource("LeafShape1")
+scale = Vector3(0.075, 0.014, 0.14)
+rotation = Vector3(0.54, 16.79972, 0)
+
+[node name="Leaf8" type="MeshInstance3D" parent="MantelPlant"]
+position = Vector3(0.13338488263254739, 0.19, 0.048708039224562974)
+mesh = SubResource("LeafShape2")
+scale = Vector3(0.075, 0.014, 0.14)
+rotation = Vector3(0.8200000000000001, 19.19968, 0)
+
+[node name="Leaf9" type="MeshInstance3D" parent="MantelPlant"]
+position = Vector3(-0.15806119348666872, 0.23299999999999998, 0.0652507403296689)
+mesh = SubResource("LeafShape0")
+scale = Vector3(0.075, 0.014, 0.14)
+rotation = Vector3(0.26, 21.59964, 0)
+
+[node name="Leaf10" type="MeshInstance3D" parent="MantelPlant"]
+position = Vector3(0.0233099208137144, 0.276, -0.04981613786373211)
+mesh = SubResource("LeafShape1")
+scale = Vector3(0.075, 0.014, 0.14)
+rotation = Vector3(0.54, 23.9996, 0)
+
+[node name="Leaf11" type="MeshInstance3D" parent="MantelPlant"]
+position = Vector3(0.025142692080171194, 0.319, 0.080148892911641)
+mesh = SubResource("LeafShape2")
+scale = Vector3(0.075, 0.014, 0.14)
+rotation = Vector3(0.8200000000000001, 26.39956, 0)
+
+[node name="Leaf12" type="MeshInstance3D" parent="MantelPlant"]
+position = Vector3(-0.09777106254923143, 0.19, -0.05665526743379008)
+mesh = SubResource("LeafShape0")
+scale = Vector3(0.075, 0.014, 0.14)
+rotation = Vector3(0.26, 28.79952, 0)
+
+[node name="Leaf13" type="MeshInstance3D" parent="MantelPlant"]
+position = Vector3(0.13868667955873856, 0.23299999999999998, -0.03049598191519292)
+mesh = SubResource("LeafShape1")
+scale = Vector3(0.075, 0.014, 0.14)
+rotation = Vector3(0.54, 31.19948, 0)
+
+[node name="Leaf14" type="MeshInstance3D" parent="MantelPlant"]
+position = Vector3(-0.09834080704786974, 0.276, 0.139893122308331)
+mesh = SubResource("LeafShape2")
+scale = Vector3(0.075, 0.014, 0.14)
+rotation = Vector3(0.8200000000000001, 33.59944, 0)
+
+[node name="Leaf15" type="MeshInstance3D" parent="MantelPlant"]
+position = Vector3(-0.007070730362866592, 0.319, -0.05454360431925668)
+mesh = SubResource("LeafShape0")
+scale = Vector3(0.075, 0.014, 0.14)
+rotation = Vector3(0.26, 35.9994, 0)
+
+[node name="Leaf16" type="MeshInstance3D" parent="MantelPlant"]
+position = Vector3(0.06423331291920935, 0.19, 0.054130227335777326)
+mesh = SubResource("LeafShape1")
+scale = Vector3(0.075, 0.014, 0.14)
+rotation = Vector3(0.54, 38.39936, 0)
+
+[node name="Leaf17" type="MeshInstance3D" parent="MantelPlant"]
+position = Vector3(-0.11290324758409322, 0.23299999999999998, 0.004675113363860848)
+mesh = SubResource("LeafShape2")
+scale = Vector3(0.075, 0.014, 0.14)
+rotation = Vector3(0.8200000000000001, 40.79932, 0)
+
+[node name="VineLeaf0" type="MeshInstance3D" parent="MantelPlant"]
+position = Vector3(0.1, 0.17, 0.1)
+mesh = SubResource("LeafShape0")
+scale = Vector3(0.061, 0.016, 0.105)
+rotation = Vector3(1.12, 0, 0.1)
+
+[node name="VineLeaf1" type="MeshInstance3D" parent="MantelPlant"]
+position = Vector3(0.14997868015207527, 0.10800000000000001, 0.131)
+mesh = SubResource("LeafShape1")
+scale = Vector3(0.061, 0.016, 0.105)
+rotation = Vector3(1.12, 0.7, 0.1)
+
+[node name="VineLeaf2" type="MeshInstance3D" parent="MantelPlant"]
+position = Vector3(0.097081292828621, 0.04600000000000001, 0.162)
+mesh = SubResource("LeafShape2")
+scale = Vector3(0.061, 0.016, 0.105)
+rotation = Vector3(1.12, 1.4, 0.1)
+
+[node name="VineLeaf3" type="MeshInstance3D" parent="MantelPlant"]
+position = Vector3(0.05019176955820798, -0.015999999999999986, 0.193)
+mesh = SubResource("LeafShape0")
+scale = Vector3(0.061, 0.016, 0.105)
+rotation = Vector3(1.12, 2.0999999999999996, 0.1)
+
+[node name="VineLeaf4" type="MeshInstance3D" parent="MantelPlant"]
+position = Vector3(0.10582746024252469, -0.07799999999999999, 0.224)
+mesh = SubResource("LeafShape1")
+scale = Vector3(0.061, 0.016, 0.105)
+rotation = Vector3(1.12, 2.8, 0.1)
+
+[node name="VineLeaf5" type="MeshInstance3D" parent="MantelPlant"]
+position = Vector3(0.1494679123311691, -0.13999999999999999, 0.255)
+mesh = SubResource("LeafShape2")
+scale = Vector3(0.061, 0.016, 0.105)
+rotation = Vector3(1.12, 3.5, 0.1)
+
+[node name="VineLeaf6" type="MeshInstance3D" parent="MantelPlant"]
+position = Vector3(0.09128366093885093, -0.20199999999999999, 0.28600000000000003)
+mesh = SubResource("LeafShape0")
+scale = Vector3(0.061, 0.016, 0.105)
+rotation = Vector3(1.12, 4.199999999999999, 0.1)
+
+[node name="VineLeaf7" type="MeshInstance3D" parent="MantelPlant"]
+position = Vector3(0.05104111354243415, -0.264, 0.317)
+mesh = SubResource("LeafShape1")
+scale = Vector3(0.061, 0.016, 0.105)
+rotation = Vector3(1.12, 4.8999999999999995, 0.1)

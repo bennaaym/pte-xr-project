@@ -1,0 +1,79 @@
+[gd_scene load_steps=7 format=3]
+
+[sub_resource type="StandardMaterial3D" id="Material_wood"]
+albedo_color = Color(0.25, 0.105, 0.04, 1)
+roughness = 0.68
+
+[sub_resource type="BoxMesh" id="Mesh_top"]
+material = SubResource("Material_wood")
+size = Vector3(1.35, 0.1, 0.75)
+
+[sub_resource type="BoxShape3D" id="Shape_top"]
+size = Vector3(1.35, 0.1, 0.75)
+
+[sub_resource type="BoxMesh" id="Mesh_leg"]
+material = SubResource("Material_wood")
+size = Vector3(0.1, 0.7, 0.1)
+
+[sub_resource type="BoxShape3D" id="Shape_leg"]
+size = Vector3(0.1, 0.7, 0.1)
+
+[sub_resource type="BoxMesh" id="Mesh_apron"]
+material = SubResource("Material_wood")
+size = Vector3(1.15, 0.14, 0.08)
+
+[node name="Table" type="Node3D"]
+
+[node name="Top" type="StaticBody3D" parent="."]
+position = Vector3(0, 0.75, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Top"]
+mesh = SubResource("Mesh_top")
+
+[node name="Collision" type="CollisionShape3D" parent="Top"]
+shape = SubResource("Shape_top")
+
+[node name="ApronFront" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.65, 0.31)
+mesh = SubResource("Mesh_apron")
+
+[node name="ApronBack" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.65, -0.31)
+mesh = SubResource("Mesh_apron")
+
+[node name="LegFrontLeft" type="StaticBody3D" parent="."]
+position = Vector3(-0.55, 0.35, 0.27)
+
+[node name="Mesh" type="MeshInstance3D" parent="LegFrontLeft"]
+mesh = SubResource("Mesh_leg")
+
+[node name="Collision" type="CollisionShape3D" parent="LegFrontLeft"]
+shape = SubResource("Shape_leg")
+
+[node name="LegFrontRight" type="StaticBody3D" parent="."]
+position = Vector3(0.55, 0.35, 0.27)
+
+[node name="Mesh" type="MeshInstance3D" parent="LegFrontRight"]
+mesh = SubResource("Mesh_leg")
+
+[node name="Collision" type="CollisionShape3D" parent="LegFrontRight"]
+shape = SubResource("Shape_leg")
+
+[node name="LegBackLeft" type="StaticBody3D" parent="."]
+position = Vector3(-0.55, 0.35, -0.27)
+
+[node name="Mesh" type="MeshInstance3D" parent="LegBackLeft"]
+mesh = SubResource("Mesh_leg")
+
+[node name="Collision" type="CollisionShape3D" parent="LegBackLeft"]
+shape = SubResource("Shape_leg")
+
+[node name="LegBackRight" type="StaticBody3D" parent="."]
+position = Vector3(0.55, 0.35, -0.27)
+
+[node name="Mesh" type="MeshInstance3D" parent="LegBackRight"]
+mesh = SubResource("Mesh_leg")
+
+[node name="Collision" type="CollisionShape3D" parent="LegBackRight"]
+shape = SubResource("Shape_leg")
+

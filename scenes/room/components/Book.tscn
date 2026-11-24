@@ -1,0 +1,74 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="Cover"]
+albedo_color = Color(0.26, 0.36, 0.3, 1)
+roughness = 0.76
+
+[sub_resource type="StandardMaterial3D" id="Pages"]
+albedo_color = Color(0.8, 0.72, 0.55, 1)
+roughness = 0.83
+
+[sub_resource type="StandardMaterial3D" id="Foil"]
+albedo_color = Color(0.63, 0.46, 0.24, 1)
+roughness = 0.56
+
+[sub_resource type="BoxMesh" id="PageBlock"]
+size = Vector3(0.172, 0.032, 0.241)
+material = SubResource("Pages")
+
+[sub_resource type="BoxMesh" id="CoverBoard"]
+size = Vector3(0.184, 0.006, 0.254)
+material = SubResource("Cover")
+
+[sub_resource type="BoxMesh" id="CoverSpine"]
+size = Vector3(0.012, 0.045, 0.254)
+material = SubResource("Cover")
+
+[sub_resource type="BoxMesh" id="FoilBand"]
+size = Vector3(0.001, 0.027, 0.004)
+material = SubResource("Foil")
+
+[sub_resource type="BoxShape3D" id="BookShape"]
+size = Vector3(0.184, 0.044, 0.254)
+
+[node name="Book" type="RigidBody3D" groups=["pickup"]]
+collision_layer = 2
+collision_mask = 3
+mass = 0.24
+contact_monitor = false
+continuous_cd = true
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+shape = SubResource("BookShape")
+
+[node name="Pages" type="MeshInstance3D" parent="."]
+position = Vector3(0.003, 0, 0)
+mesh = SubResource("PageBlock")
+
+[node name="FrontCover" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.019, 0)
+mesh = SubResource("CoverBoard")
+
+[node name="BackCover" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.019, 0)
+mesh = SubResource("CoverBoard")
+
+[node name="Spine" type="MeshInstance3D" parent="."]
+position = Vector3(-0.086, 0, 0)
+mesh = SubResource("CoverSpine")
+
+[node name="SpineBand0" type="MeshInstance3D" parent="."]
+position = Vector3(-0.0925, 0, -0.091)
+mesh = SubResource("FoilBand")
+
+[node name="SpineBand1" type="MeshInstance3D" parent="."]
+position = Vector3(-0.0925, 0, -0.073)
+mesh = SubResource("FoilBand")
+
+[node name="SpineBand2" type="MeshInstance3D" parent="."]
+position = Vector3(-0.0925, 0, 0.073)
+mesh = SubResource("FoilBand")
+
+[node name="SpineBand3" type="MeshInstance3D" parent="."]
+position = Vector3(-0.0925, 0, 0.091)
+mesh = SubResource("FoilBand")

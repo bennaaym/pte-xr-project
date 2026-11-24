@@ -1,0 +1,98 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://materials/surface.gdshader" id="surface"]
+
+[sub_resource type="ShaderMaterial" id="Walnut"]
+shader = ExtResource("surface")
+shader_parameter/base_color = Color(0.52, 0.32, 0.19, 1)
+shader_parameter/detail = 0.32
+
+[sub_resource type="BoxMesh" id="TopMesh"]
+size = Vector3(1.65, 0.065, 0.93)
+material = SubResource("Walnut")
+
+[sub_resource type="BoxShape3D" id="TopShape"]
+size = Vector3(1.65, 0.065, 0.93)
+
+[sub_resource type="BoxMesh" id="ApronCross"]
+size = Vector3(1.49, 0.095, 0.041)
+material = SubResource("Walnut")
+
+[sub_resource type="BoxMesh" id="ApronSide"]
+size = Vector3(0.04, 0.095, 0.77)
+material = SubResource("Walnut")
+
+[sub_resource type="BoxMesh" id="LegMesh"]
+size = Vector3(0.071, 0.46, 0.071)
+material = SubResource("Walnut")
+
+[sub_resource type="BoxShape3D" id="LegShape"]
+size = Vector3(0.071, 0.46, 0.071)
+
+[node name="Table" type="Node3D"]
+
+[node name="Top" type="StaticBody3D" parent="."]
+position = Vector3(0, 0.4935, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Top"]
+position = Vector3(0, 0, 0)
+mesh = SubResource("TopMesh")
+
+[node name="Collision" type="CollisionShape3D" parent="Top"]
+shape = SubResource("TopShape")
+
+[node name="RearApron" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.422, -0.382)
+mesh = SubResource("ApronCross")
+
+[node name="FrontApron" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.422, 0.382)
+mesh = SubResource("ApronCross")
+
+[node name="LeftApron" type="MeshInstance3D" parent="."]
+position = Vector3(-0.735, 0.422, 0)
+mesh = SubResource("ApronSide")
+
+[node name="RightApron" type="MeshInstance3D" parent="."]
+position = Vector3(0.735, 0.422, 0)
+mesh = SubResource("ApronSide")
+
+[node name="LegLB" type="StaticBody3D" parent="."]
+position = Vector3(-0.735, 0.23, -0.382)
+
+[node name="Mesh" type="MeshInstance3D" parent="LegLB"]
+position = Vector3(0, 0, 0)
+mesh = SubResource("LegMesh")
+
+[node name="Collision" type="CollisionShape3D" parent="LegLB"]
+shape = SubResource("LegShape")
+
+[node name="LegLF" type="StaticBody3D" parent="."]
+position = Vector3(-0.735, 0.23, 0.382)
+
+[node name="Mesh" type="MeshInstance3D" parent="LegLF"]
+position = Vector3(0, 0, 0)
+mesh = SubResource("LegMesh")
+
+[node name="Collision" type="CollisionShape3D" parent="LegLF"]
+shape = SubResource("LegShape")
+
+[node name="LegRB" type="StaticBody3D" parent="."]
+position = Vector3(0.735, 0.23, -0.382)
+
+[node name="Mesh" type="MeshInstance3D" parent="LegRB"]
+position = Vector3(0, 0, 0)
+mesh = SubResource("LegMesh")
+
+[node name="Collision" type="CollisionShape3D" parent="LegRB"]
+shape = SubResource("LegShape")
+
+[node name="LegRF" type="StaticBody3D" parent="."]
+position = Vector3(0.735, 0.23, 0.382)
+
+[node name="Mesh" type="MeshInstance3D" parent="LegRF"]
+position = Vector3(0, 0, 0)
+mesh = SubResource("LegMesh")
+
+[node name="Collision" type="CollisionShape3D" parent="LegRF"]
+shape = SubResource("LegShape")

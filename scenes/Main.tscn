@@ -1,0 +1,43 @@
+[gd_scene format=3 uid="uid://0pyk4xog050f"]
+
+[ext_resource type="Script" uid="uid://rh7tqdm5fye2" path="res://scripts/main.gd" id="1_main"]
+[ext_resource type="Script" uid="uid://cs5i2bs8jht5h" path="res://scripts/xr/xr_runtime.gd" id="2_xr"]
+[ext_resource type="PackedScene" path="res://scenes/room/VirtualRoom.tscn" id="3_room"]
+[ext_resource type="PackedScene" path="res://scenes/players/XRPlayer.tscn" id="4_xr_player"]
+[ext_resource type="PackedScene" path="res://scenes/players/DesktopPlayer.tscn" id="5_desktop"]
+[ext_resource type="PackedScene" path="res://scenes/lighting/RoomLighting.tscn" id="6_lighting"]
+
+[sub_resource type="Environment" id="Environment_room"]
+background_mode = 1
+background_color = Color(0.07, 0.055, 0.045, 1)
+ambient_light_source = 3
+ambient_light_color = Color(1, 0.95, 0.88, 1)
+ambient_light_energy = 0.55
+reflected_light_source = 2
+tonemap_mode = 2
+
+[node name="Main" type="Node3D" unique_id=676686397]
+script = ExtResource("1_main")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1924051551]
+environment = SubResource("Environment_room")
+
+[node name="VirtualRoom" parent="." unique_id=2055141653 instance=ExtResource("3_room")]
+
+[node name="RoomLighting" parent="." unique_id=764664401 instance=ExtResource("6_lighting")]
+world_environment_path = NodePath("../WorldEnvironment")
+
+[node name="XRPlayer" parent="." unique_id=615197951 instance=ExtResource("4_xr_player")]
+position = Vector3(0, 0, 2.85)
+visible = false
+
+[node name="DesktopPlayer" parent="." unique_id=1206626981 instance=ExtResource("5_desktop")]
+position = Vector3(0.05, 0.86, 2.78)
+
+[node name="XRRuntime" type="Node" parent="." unique_id=311584890]
+script = ExtResource("2_xr")
+xr_player_path = NodePath("../XRPlayer")
+desktop_player_path = NodePath("../DesktopPlayer")
+world_environment_path = NodePath("../WorldEnvironment")
+request_passthrough = false
+request_environment_depth = false

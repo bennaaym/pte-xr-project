@@ -1,0 +1,829 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://materials/surface.gdshader" id="surface"]
+
+[ext_resource type="PackedScene" path="res://scenes/room/components/Book.tscn" id="book"]
+
+[sub_resource type="ShaderMaterial" id="Walnut"]
+shader = ExtResource("surface")
+shader_parameter/base_color = Color(0.4, 0.24, 0.135, 1)
+shader_parameter/detail = 0.35
+
+[sub_resource type="ShaderMaterial" id="WalnutBacking"]
+shader = ExtResource("surface")
+shader_parameter/base_color = Color(0.29, 0.17, 0.09, 1)
+
+[sub_resource type="BoxMesh" id="Side"]
+size = Vector3(0.075, 2.21, 0.4)
+material = SubResource("Walnut")
+
+[sub_resource type="BoxShape3D" id="SideShape"]
+size = Vector3(0.075, 2.21, 0.4)
+
+[sub_resource type="BoxMesh" id="Board"]
+size = Vector3(1.45, 0.046, 0.39)
+material = SubResource("Walnut")
+
+[sub_resource type="BoxShape3D" id="BoardShape"]
+size = Vector3(1.45, 0.046, 0.39)
+
+[sub_resource type="BoxMesh" id="Backing"]
+size = Vector3(1.45, 2.13, 0.025)
+material = SubResource("WalnutBacking")
+
+[sub_resource type="BoxShape3D" id="BackShape"]
+size = Vector3(1.45, 2.13, 0.025)
+
+[sub_resource type="BoxMesh" id="FaceTrim"]
+size = Vector3(1.65, 0.065, 0.44)
+material = SubResource("Walnut")
+
+[sub_resource type="StandardMaterial3D" id="Binding0"]
+albedo_color = Color(0.26, 0.34, 0.31, 1)
+roughness = 0.83
+
+[sub_resource type="StandardMaterial3D" id="Binding1"]
+albedo_color = Color(0.42, 0.23, 0.14, 1)
+roughness = 0.83
+
+[sub_resource type="StandardMaterial3D" id="Binding2"]
+albedo_color = Color(0.21, 0.28, 0.37, 1)
+roughness = 0.83
+
+[sub_resource type="StandardMaterial3D" id="Binding3"]
+albedo_color = Color(0.61, 0.47, 0.31, 1)
+roughness = 0.83
+
+[sub_resource type="StandardMaterial3D" id="Binding4"]
+albedo_color = Color(0.4, 0.31, 0.22, 1)
+roughness = 0.83
+
+[sub_resource type="StandardMaterial3D" id="Binding5"]
+albedo_color = Color(0.33, 0.2, 0.16, 1)
+roughness = 0.83
+
+[sub_resource type="StandardMaterial3D" id="SpineFoil"]
+albedo_color = Color(0.61, 0.48, 0.3, 1)
+roughness = 0.83
+
+[sub_resource type="BoxMesh" id="DecorativeSpineBand"]
+size = Vector3(0.04, 0.004, 0.001)
+material = SubResource("SpineFoil")
+
+[sub_resource type="BoxMesh" id="Book0_0Mesh"]
+size = Vector3(0.045, 0.18, 0.17)
+material = SubResource("Binding0")
+
+[sub_resource type="BoxMesh" id="Book0_1Mesh"]
+size = Vector3(0.053, 0.257, 0.17)
+material = SubResource("Binding1")
+
+[sub_resource type="BoxMesh" id="Book0_2Mesh"]
+size = Vector3(0.061, 0.213, 0.17)
+material = SubResource("Binding2")
+
+[sub_resource type="BoxMesh" id="Book0_3Mesh"]
+size = Vector3(0.069, 0.29, 0.17)
+material = SubResource("Binding3")
+
+[sub_resource type="BoxMesh" id="Book0_4Mesh"]
+size = Vector3(0.045, 0.246, 0.17)
+material = SubResource("Binding4")
+
+[sub_resource type="BoxMesh" id="Book0_5Mesh"]
+size = Vector3(0.053, 0.20199999999999999, 0.17)
+material = SubResource("Binding5")
+
+[sub_resource type="BoxMesh" id="Book0_6Mesh"]
+size = Vector3(0.061, 0.27899999999999997, 0.17)
+material = SubResource("Binding0")
+
+[sub_resource type="BoxMesh" id="Book0_7Mesh"]
+size = Vector3(0.069, 0.235, 0.17)
+material = SubResource("Binding1")
+
+[sub_resource type="BoxMesh" id="Book0_8Mesh"]
+size = Vector3(0.045, 0.191, 0.17)
+material = SubResource("Binding2")
+
+[sub_resource type="BoxMesh" id="Book0_10Mesh"]
+size = Vector3(0.061, 0.22399999999999998, 0.17)
+material = SubResource("Binding4")
+
+[sub_resource type="BoxMesh" id="Book0_11Mesh"]
+size = Vector3(0.069, 0.18, 0.17)
+material = SubResource("Binding5")
+
+[sub_resource type="BoxMesh" id="Book0_12Mesh"]
+size = Vector3(0.045, 0.257, 0.17)
+material = SubResource("Binding0")
+
+[sub_resource type="BoxMesh" id="Book0_13Mesh"]
+size = Vector3(0.053, 0.213, 0.17)
+material = SubResource("Binding1")
+
+[sub_resource type="BoxMesh" id="Book0_14Mesh"]
+size = Vector3(0.061, 0.29, 0.17)
+material = SubResource("Binding2")
+
+[sub_resource type="BoxMesh" id="Book0_15Mesh"]
+size = Vector3(0.069, 0.246, 0.17)
+material = SubResource("Binding3")
+
+[sub_resource type="BoxMesh" id="Book1_0Mesh"]
+size = Vector3(0.069, 0.213, 0.17)
+material = SubResource("Binding3")
+
+[sub_resource type="BoxMesh" id="Book1_1Mesh"]
+size = Vector3(0.045, 0.29, 0.17)
+material = SubResource("Binding4")
+
+[sub_resource type="BoxMesh" id="Book1_2Mesh"]
+size = Vector3(0.053, 0.246, 0.17)
+material = SubResource("Binding5")
+
+[sub_resource type="BoxMesh" id="Book1_3Mesh"]
+size = Vector3(0.061, 0.20199999999999999, 0.17)
+material = SubResource("Binding0")
+
+[sub_resource type="BoxMesh" id="Book1_4Mesh"]
+size = Vector3(0.069, 0.27899999999999997, 0.17)
+material = SubResource("Binding1")
+
+[sub_resource type="BoxMesh" id="Book1_5Mesh"]
+size = Vector3(0.045, 0.235, 0.17)
+material = SubResource("Binding2")
+
+[sub_resource type="BoxMesh" id="Book1_6Mesh"]
+size = Vector3(0.053, 0.191, 0.17)
+material = SubResource("Binding3")
+
+[sub_resource type="BoxMesh" id="Book1_7Mesh"]
+size = Vector3(0.061, 0.268, 0.17)
+material = SubResource("Binding4")
+
+[sub_resource type="BoxMesh" id="Book1_11Mesh"]
+size = Vector3(0.061, 0.213, 0.17)
+material = SubResource("Binding2")
+
+[sub_resource type="BoxMesh" id="Book1_12Mesh"]
+size = Vector3(0.069, 0.29, 0.17)
+material = SubResource("Binding3")
+
+[sub_resource type="BoxMesh" id="Book1_13Mesh"]
+size = Vector3(0.045, 0.246, 0.17)
+material = SubResource("Binding4")
+
+[sub_resource type="BoxMesh" id="Book1_14Mesh"]
+size = Vector3(0.053, 0.20199999999999999, 0.17)
+material = SubResource("Binding5")
+
+[sub_resource type="BoxMesh" id="Book1_15Mesh"]
+size = Vector3(0.061, 0.27899999999999997, 0.17)
+material = SubResource("Binding0")
+
+[sub_resource type="BoxMesh" id="Book2_0Mesh"]
+size = Vector3(0.061, 0.246, 0.17)
+material = SubResource("Binding0")
+
+[sub_resource type="BoxMesh" id="Book2_1Mesh"]
+size = Vector3(0.069, 0.20199999999999999, 0.17)
+material = SubResource("Binding1")
+
+[sub_resource type="BoxMesh" id="Book2_2Mesh"]
+size = Vector3(0.045, 0.27899999999999997, 0.17)
+material = SubResource("Binding2")
+
+[sub_resource type="BoxMesh" id="Book2_3Mesh"]
+size = Vector3(0.053, 0.235, 0.17)
+material = SubResource("Binding3")
+
+[sub_resource type="BoxMesh" id="Book2_5Mesh"]
+size = Vector3(0.069, 0.268, 0.17)
+material = SubResource("Binding5")
+
+[sub_resource type="BoxMesh" id="Book2_6Mesh"]
+size = Vector3(0.045, 0.22399999999999998, 0.17)
+material = SubResource("Binding0")
+
+[sub_resource type="BoxMesh" id="Book2_7Mesh"]
+size = Vector3(0.053, 0.18, 0.17)
+material = SubResource("Binding1")
+
+[sub_resource type="BoxMesh" id="Book2_8Mesh"]
+size = Vector3(0.061, 0.257, 0.17)
+material = SubResource("Binding2")
+
+[sub_resource type="BoxMesh" id="Book2_9Mesh"]
+size = Vector3(0.069, 0.213, 0.17)
+material = SubResource("Binding3")
+
+[sub_resource type="BoxMesh" id="Book2_10Mesh"]
+size = Vector3(0.045, 0.29, 0.17)
+material = SubResource("Binding4")
+
+[sub_resource type="BoxMesh" id="Book2_11Mesh"]
+size = Vector3(0.053, 0.246, 0.17)
+material = SubResource("Binding5")
+
+[sub_resource type="BoxMesh" id="Book2_12Mesh"]
+size = Vector3(0.061, 0.20199999999999999, 0.17)
+material = SubResource("Binding0")
+
+[sub_resource type="BoxMesh" id="Book2_13Mesh"]
+size = Vector3(0.069, 0.27899999999999997, 0.17)
+material = SubResource("Binding1")
+
+[sub_resource type="BoxMesh" id="Book2_14Mesh"]
+size = Vector3(0.045, 0.235, 0.17)
+material = SubResource("Binding2")
+
+[sub_resource type="BoxMesh" id="Book2_15Mesh"]
+size = Vector3(0.053, 0.191, 0.17)
+material = SubResource("Binding3")
+
+[sub_resource type="BoxMesh" id="Book3_0Mesh"]
+size = Vector3(0.053, 0.27899999999999997, 0.17)
+material = SubResource("Binding3")
+
+[sub_resource type="BoxMesh" id="Book3_1Mesh"]
+size = Vector3(0.061, 0.235, 0.17)
+material = SubResource("Binding4")
+
+[sub_resource type="BoxMesh" id="Book3_2Mesh"]
+size = Vector3(0.069, 0.191, 0.17)
+material = SubResource("Binding5")
+
+[sub_resource type="BoxMesh" id="Book3_3Mesh"]
+size = Vector3(0.045, 0.268, 0.17)
+material = SubResource("Binding0")
+
+[sub_resource type="BoxMesh" id="Book3_4Mesh"]
+size = Vector3(0.053, 0.22399999999999998, 0.17)
+material = SubResource("Binding1")
+
+[sub_resource type="BoxMesh" id="Book3_5Mesh"]
+size = Vector3(0.061, 0.18, 0.17)
+material = SubResource("Binding2")
+
+[sub_resource type="BoxMesh" id="Book3_6Mesh"]
+size = Vector3(0.069, 0.257, 0.17)
+material = SubResource("Binding3")
+
+[sub_resource type="BoxMesh" id="Book3_7Mesh"]
+size = Vector3(0.045, 0.213, 0.17)
+material = SubResource("Binding4")
+
+[sub_resource type="BoxMesh" id="Book3_8Mesh"]
+size = Vector3(0.053, 0.29, 0.17)
+material = SubResource("Binding5")
+
+[sub_resource type="BoxMesh" id="Book3_9Mesh"]
+size = Vector3(0.061, 0.246, 0.17)
+material = SubResource("Binding0")
+
+[sub_resource type="BoxMesh" id="Book3_10Mesh"]
+size = Vector3(0.069, 0.20199999999999999, 0.17)
+material = SubResource("Binding1")
+
+[sub_resource type="BoxMesh" id="Book3_11Mesh"]
+size = Vector3(0.045, 0.27899999999999997, 0.17)
+material = SubResource("Binding2")
+
+[node name="Bookshelf" type="Node3D"]
+
+[node name="LeftSide" type="StaticBody3D" parent="."]
+position = Vector3(-0.7625, 1.105, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="LeftSide"]
+position = Vector3(0, 0, 0)
+mesh = SubResource("Side")
+
+[node name="Collision" type="CollisionShape3D" parent="LeftSide"]
+shape = SubResource("SideShape")
+
+[node name="RightSide" type="StaticBody3D" parent="."]
+position = Vector3(0.7625, 1.105, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="RightSide"]
+position = Vector3(0, 0, 0)
+mesh = SubResource("Side")
+
+[node name="Collision" type="CollisionShape3D" parent="RightSide"]
+shape = SubResource("SideShape")
+
+[node name="Back" type="StaticBody3D" parent="."]
+position = Vector3(0, 1.1, -0.185)
+
+[node name="Mesh" type="MeshInstance3D" parent="Back"]
+position = Vector3(0, 0, 0)
+mesh = SubResource("Backing")
+
+[node name="Collision" type="CollisionShape3D" parent="Back"]
+shape = SubResource("BackShape")
+
+[node name="Shelf0" type="StaticBody3D" parent="."]
+position = Vector3(0, 0.12, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Shelf0"]
+position = Vector3(0, 0, 0)
+mesh = SubResource("Board")
+
+[node name="Collision" type="CollisionShape3D" parent="Shelf0"]
+shape = SubResource("BoardShape")
+
+[node name="Shelf1" type="StaticBody3D" parent="."]
+position = Vector3(0, 0.61, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Shelf1"]
+position = Vector3(0, 0, 0)
+mesh = SubResource("Board")
+
+[node name="Collision" type="CollisionShape3D" parent="Shelf1"]
+shape = SubResource("BoardShape")
+
+[node name="Shelf2" type="StaticBody3D" parent="."]
+position = Vector3(0, 1.1, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Shelf2"]
+position = Vector3(0, 0, 0)
+mesh = SubResource("Board")
+
+[node name="Collision" type="CollisionShape3D" parent="Shelf2"]
+shape = SubResource("BoardShape")
+
+[node name="Shelf3" type="StaticBody3D" parent="."]
+position = Vector3(0, 1.59, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Shelf3"]
+position = Vector3(0, 0, 0)
+mesh = SubResource("Board")
+
+[node name="Collision" type="CollisionShape3D" parent="Shelf3"]
+shape = SubResource("BoardShape")
+
+[node name="Shelf4" type="StaticBody3D" parent="."]
+position = Vector3(0, 2.18, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Shelf4"]
+position = Vector3(0, 0, 0)
+mesh = SubResource("Board")
+
+[node name="Collision" type="CollisionShape3D" parent="Shelf4"]
+shape = SubResource("BoardShape")
+
+[node name="TopCap" type="MeshInstance3D" parent="."]
+position = Vector3(0, 2.22, 0.015)
+mesh = SubResource("FaceTrim")
+
+[node name="Plinth" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.043, 0.01)
+mesh = SubResource("FaceTrim")
+
+[node name="Book0_0" type="MeshInstance3D" parent="."]
+position = Vector3(-0.66, 0.23299999999999998, 0.018)
+mesh = SubResource("Book0_0Mesh")
+
+[node name="Book0_0Foil" type="MeshInstance3D" parent="."]
+position = Vector3(-0.66, 0.18439999999999998, 0.1038)
+mesh = SubResource("DecorativeSpineBand")
+
+[node name="Book0_1" type="MeshInstance3D" parent="."]
+position = Vector3(-0.5790000000000001, 0.27149999999999996, 0.018)
+mesh = SubResource("Book0_1Mesh")
+
+[node name="Book0_1Foil" type="MeshInstance3D" parent="."]
+position = Vector3(-0.5790000000000001, 0.20210999999999998, 0.1038)
+mesh = SubResource("DecorativeSpineBand")
+
+[node name="Book0_2" type="MeshInstance3D" parent="."]
+position = Vector3(-0.498, 0.2495, 0.018)
+mesh = SubResource("Book0_2Mesh")
+
+[node name="Book0_2Foil" type="MeshInstance3D" parent="."]
+position = Vector3(-0.498, 0.19199, 0.1038)
+mesh = SubResource("DecorativeSpineBand")
+
+[node name="Book0_3" type="MeshInstance3D" parent="."]
+position = Vector3(-0.41700000000000004, 0.288, 0.018)
+mesh = SubResource("Book0_3Mesh")
+
+[node name="Book0_3Foil" type="MeshInstance3D" parent="."]
+position = Vector3(-0.41700000000000004, 0.2097, 0.1038)
+mesh = SubResource("DecorativeSpineBand")
+
+[node name="Book0_4" type="MeshInstance3D" parent="."]
+position = Vector3(-0.336, 0.266, 0.018)
+mesh = SubResource("Book0_4Mesh")
+
+[node name="Book0_4Foil" type="MeshInstance3D" parent="."]
+position = Vector3(-0.336, 0.19957999999999998, 0.1038)
+mesh = SubResource("DecorativeSpineBand")
+
+[node name="Book0_5" type="MeshInstance3D" parent="."]
+position = Vector3(-0.255, 0.244, 0.018)
+mesh = SubResource("Book0_5Mesh")
+
+[node name="Book0_5Foil" type="MeshInstance3D" parent="."]
+position = Vector3(-0.255, 0.18946, 0.1038)
+mesh = SubResource("DecorativeSpineBand")
+
+[node name="Book0_6" type="MeshInstance3D" parent="."]
+position = Vector3(-0.17400000000000004, 0.2825, 0.018)
+mesh = SubResource("Book0_6Mesh")
+
+[node name="Book0_6Foil" type="MeshInstance3D" parent="."]
+position = Vector3(-0.17400000000000004, 0.20716999999999997, 0.1038)
+mesh = SubResource("DecorativeSpineBand")
+
+[node name="Book0_7" type="MeshInstance3D" parent="."]
+position = Vector3(-0.09299999999999997, 0.26049999999999995, 0.018)
+mesh = SubResource("Book0_7Mesh")
+
+[node name="Book0_7Foil" type="MeshInstance3D" parent="."]
+position = Vector3(-0.09299999999999997, 0.19705, 0.1038)
+mesh = SubResource("DecorativeSpineBand")
+
+[node name="Book0_8" type="MeshInstance3D" parent="."]
+position = Vector3(-0.01200000000000001, 0.2385, 0.018)
+mesh = SubResource("Book0_8Mesh")
+
+[node name="Book0_8Foil" type="MeshInstance3D" parent="."]
+position = Vector3(-0.01200000000000001, 0.18692999999999999, 0.1038)
+mesh = SubResource("DecorativeSpineBand")
+
+[node name="PickUpBook0" parent="." instance=ExtResource("book")]
+position = Vector3(0.06899999999999995, 0.276, 0.035)
+rotation = Vector3(1.5707963267948966, 0, 1.5707963267948966)
+
+[node name="Book0_10" type="MeshInstance3D" parent="."]
+position = Vector3(0.15000000000000002, 0.255, 0.018)
+mesh = SubResource("Book0_10Mesh")
+
+[node name="Book0_10Foil" type="MeshInstance3D" parent="."]
+position = Vector3(0.15000000000000002, 0.19451999999999997, 0.1038)
+mesh = SubResource("DecorativeSpineBand")
+
+[node name="Book0_11" type="MeshInstance3D" parent="."]
+position = Vector3(0.23099999999999998, 0.23299999999999998, 0.018)
+mesh = SubResource("Book0_11Mesh")
+
+[node name="Book0_11Foil" type="MeshInstance3D" parent="."]
+position = Vector3(0.23099999999999998, 0.18439999999999998, 0.1038)
+mesh = SubResource("DecorativeSpineBand")
+
+[node name="Book0_12" type="MeshInstance3D" parent="."]
+position = Vector3(0.31199999999999994, 0.27149999999999996, 0.018)
+mesh = SubResource("Book0_12Mesh")
+
+[node name="Book0_12Foil" type="MeshInstance3D" parent="."]
+position = Vector3(0.31199999999999994, 0.20210999999999998, 0.1038)
+mesh = SubResource("DecorativeSpineBand")
+
+[node name="Book0_13" type="MeshInstance3D" parent="."]
+position = Vector3(0.3929999999999999, 0.2495, 0.018)
+mesh = SubResource("Book0_13Mesh")
+
+[node name="Book0_13Foil" type="MeshInstance3D" parent="."]
+position = Vector3(0.3929999999999999, 0.19199, 0.1038)
+mesh = SubResource("DecorativeSpineBand")
+
+[node name="Book0_14" type="MeshInstance3D" parent="."]
+position = Vector3(0.4740000000000001, 0.288, 0.018)
+mesh = SubResource("Book0_14Mesh")
+
+[node name="Book0_14Foil" type="MeshInstance3D" parent="."]
+position = Vector3(0.4740000000000001, 0.2097, 0.1038)
+mesh = SubResource("DecorativeSpineBand")
+
+[node name="Book0_15" type="MeshInstance3D" parent="."]
+position = Vector3(0.555, 0.266, 0.018)
+mesh = SubResource("Book0_15Mesh")
+
+[node name="Book0_15Foil" type="MeshInstance3D" parent="."]
+position = Vector3(0.555, 0.19957999999999998, 0.1038)
+mesh = SubResource("DecorativeSpineBand")
+
+[node name="Book1_0" type="MeshInstance3D" parent="."]
+position = Vector3(-0.66, 0.7395, 0.018)
+mesh = SubResource("Book1_0Mesh")
+
+[node name="Book1_0Foil" type="MeshInstance3D" parent="."]
+position = Vector3(-0.66, 0.68199, 0.1038)
+mesh = SubResource("DecorativeSpineBand")
+
+[node name="Book1_1" type="MeshInstance3D" parent="."]
+position = Vector3(-0.5790000000000001, 0.778, 0.018)
+mesh = SubResource("Book1_1Mesh")
+
+[node name="Book1_1Foil" type="MeshInstance3D" parent="."]
+position = Vector3(-0.5790000000000001, 0.6997, 0.1038)
+mesh = SubResource("DecorativeSpineBand")
+
+[node name="Book1_2" type="MeshInstance3D" parent="."]
+position = Vector3(-0.498, 0.756, 0.018)
+mesh = SubResource("Book1_2Mesh")
+
+[node name="Book1_2Foil" type="MeshInstance3D" parent="."]
+position = Vector3(-0.498, 0.68958, 0.1038)
+mesh = SubResource("DecorativeSpineBand")
+
+[node name="Book1_3" type="MeshInstance3D" parent="."]
+position = Vector3(-0.41700000000000004, 0.734, 0.018)
+mesh = SubResource("Book1_3Mesh")
+
+[node name="Book1_3Foil" type="MeshInstance3D" parent="."]
+position = Vector3(-0.41700000000000004, 0.67946, 0.1038)
+mesh = SubResource("DecorativeSpineBand")
+
+[node name="Book1_4" type="MeshInstance3D" parent="."]
+position = Vector3(-0.336, 0.7725, 0.018)
+mesh = SubResource("Book1_4Mesh")
+
+[node name="Book1_4Foil" type="MeshInstance3D" parent="."]
+position = Vector3(-0.336, 0.69717, 0.1038)
+mesh = SubResource("DecorativeSpineBand")
+
+[node name="Book1_5" type="MeshInstance3D" parent="."]
+position = Vector3(-0.255, 0.7505, 0.018)
+mesh = SubResource("Book1_5Mesh")
+
+[node name="Book1_5Foil" type="MeshInstance3D" parent="."]
+position = Vector3(-0.255, 0.68705, 0.1038)
+mesh = SubResource("DecorativeSpineBand")
+
+[node name="Book1_6" type="MeshInstance3D" parent="."]
+position = Vector3(-0.17400000000000004, 0.7285, 0.018)
+mesh = SubResource("Book1_6Mesh")
+
+[node name="Book1_6Foil" type="MeshInstance3D" parent="."]
+position = Vector3(-0.17400000000000004, 0.67693, 0.1038)
+mesh = SubResource("DecorativeSpineBand")
+
+[node name="Book1_7" type="MeshInstance3D" parent="."]
+position = Vector3(-0.09299999999999997, 0.767, 0.018)
+mesh = SubResource("Book1_7Mesh")
+
+[node name="Book1_7Foil" type="MeshInstance3D" parent="."]
+position = Vector3(-0.09299999999999997, 0.69464, 0.1038)
+mesh = SubResource("DecorativeSpineBand")
+
+[node name="Book1_11" type="MeshInstance3D" parent="."]
+position = Vector3(0.23099999999999998, 0.7395, 0.018)
+mesh = SubResource("Book1_11Mesh")
+
+[node name="Book1_11Foil" type="MeshInstance3D" parent="."]
+position = Vector3(0.23099999999999998, 0.68199, 0.1038)
+mesh = SubResource("DecorativeSpineBand")
+
+[node name="Book1_12" type="MeshInstance3D" parent="."]
+position = Vector3(0.31199999999999994, 0.778, 0.018)
+mesh = SubResource("Book1_12Mesh")
+
+[node name="Book1_12Foil" type="MeshInstance3D" parent="."]
+position = Vector3(0.31199999999999994, 0.6997, 0.1038)
+mesh = SubResource("DecorativeSpineBand")
+
+[node name="Book1_13" type="MeshInstance3D" parent="."]
+position = Vector3(0.3929999999999999, 0.756, 0.018)
+mesh = SubResource("Book1_13Mesh")
+
+[node name="Book1_13Foil" type="MeshInstance3D" parent="."]
+position = Vector3(0.3929999999999999, 0.68958, 0.1038)
+mesh = SubResource("DecorativeSpineBand")
+
+[node name="Book1_14" type="MeshInstance3D" parent="."]
+position = Vector3(0.4740000000000001, 0.734, 0.018)
+mesh = SubResource("Book1_14Mesh")
+
+[node name="Book1_14Foil" type="MeshInstance3D" parent="."]
+position = Vector3(0.4740000000000001, 0.67946, 0.1038)
+mesh = SubResource("DecorativeSpineBand")
+
+[node name="Book1_15" type="MeshInstance3D" parent="."]
+position = Vector3(0.555, 0.7725, 0.018)
+mesh = SubResource("Book1_15Mesh")
+
+[node name="Book1_15Foil" type="MeshInstance3D" parent="."]
+position = Vector3(0.555, 0.69717, 0.1038)
+mesh = SubResource("DecorativeSpineBand")
+
+[node name="Book2_0" type="MeshInstance3D" parent="."]
+position = Vector3(-0.66, 1.246, 0.018)
+mesh = SubResource("Book2_0Mesh")
+
+[node name="Book2_0Foil" type="MeshInstance3D" parent="."]
+position = Vector3(-0.66, 1.17958, 0.1038)
+mesh = SubResource("DecorativeSpineBand")
+
+[node name="Book2_1" type="MeshInstance3D" parent="."]
+position = Vector3(-0.5790000000000001, 1.224, 0.018)
+mesh = SubResource("Book2_1Mesh")
+
+[node name="Book2_1Foil" type="MeshInstance3D" parent="."]
+position = Vector3(-0.5790000000000001, 1.16946, 0.1038)
+mesh = SubResource("DecorativeSpineBand")
+
+[node name="Book2_2" type="MeshInstance3D" parent="."]
+position = Vector3(-0.498, 1.2625, 0.018)
+mesh = SubResource("Book2_2Mesh")
+
+[node name="Book2_2Foil" type="MeshInstance3D" parent="."]
+position = Vector3(-0.498, 1.18717, 0.1038)
+mesh = SubResource("DecorativeSpineBand")
+
+[node name="Book2_3" type="MeshInstance3D" parent="."]
+position = Vector3(-0.41700000000000004, 1.2405, 0.018)
+mesh = SubResource("Book2_3Mesh")
+
+[node name="Book2_3Foil" type="MeshInstance3D" parent="."]
+position = Vector3(-0.41700000000000004, 1.17705, 0.1038)
+mesh = SubResource("DecorativeSpineBand")
+
+[node name="PickUpBook2" parent="." instance=ExtResource("book")]
+position = Vector3(-0.336, 1.256, 0.035)
+rotation = Vector3(1.5707963267948966, 0, 1.5707963267948966)
+
+[node name="Book2_5" type="MeshInstance3D" parent="."]
+position = Vector3(-0.255, 1.2570000000000001, 0.018)
+mesh = SubResource("Book2_5Mesh")
+
+[node name="Book2_5Foil" type="MeshInstance3D" parent="."]
+position = Vector3(-0.255, 1.18464, 0.1038)
+mesh = SubResource("DecorativeSpineBand")
+
+[node name="Book2_6" type="MeshInstance3D" parent="."]
+position = Vector3(-0.17400000000000004, 1.2349999999999999, 0.018)
+mesh = SubResource("Book2_6Mesh")
+
+[node name="Book2_6Foil" type="MeshInstance3D" parent="."]
+position = Vector3(-0.17400000000000004, 1.17452, 0.1038)
+mesh = SubResource("DecorativeSpineBand")
+
+[node name="Book2_7" type="MeshInstance3D" parent="."]
+position = Vector3(-0.09299999999999997, 1.213, 0.018)
+mesh = SubResource("Book2_7Mesh")
+
+[node name="Book2_7Foil" type="MeshInstance3D" parent="."]
+position = Vector3(-0.09299999999999997, 1.1644, 0.1038)
+mesh = SubResource("DecorativeSpineBand")
+
+[node name="Book2_8" type="MeshInstance3D" parent="."]
+position = Vector3(-0.01200000000000001, 1.2515, 0.018)
+mesh = SubResource("Book2_8Mesh")
+
+[node name="Book2_8Foil" type="MeshInstance3D" parent="."]
+position = Vector3(-0.01200000000000001, 1.18211, 0.1038)
+mesh = SubResource("DecorativeSpineBand")
+
+[node name="Book2_9" type="MeshInstance3D" parent="."]
+position = Vector3(0.06899999999999995, 1.2295, 0.018)
+mesh = SubResource("Book2_9Mesh")
+
+[node name="Book2_9Foil" type="MeshInstance3D" parent="."]
+position = Vector3(0.06899999999999995, 1.17199, 0.1038)
+mesh = SubResource("DecorativeSpineBand")
+
+[node name="Book2_10" type="MeshInstance3D" parent="."]
+position = Vector3(0.15000000000000002, 1.268, 0.018)
+mesh = SubResource("Book2_10Mesh")
+
+[node name="Book2_10Foil" type="MeshInstance3D" parent="."]
+position = Vector3(0.15000000000000002, 1.1897, 0.1038)
+mesh = SubResource("DecorativeSpineBand")
+
+[node name="Book2_11" type="MeshInstance3D" parent="."]
+position = Vector3(0.23099999999999998, 1.246, 0.018)
+mesh = SubResource("Book2_11Mesh")
+
+[node name="Book2_11Foil" type="MeshInstance3D" parent="."]
+position = Vector3(0.23099999999999998, 1.17958, 0.1038)
+mesh = SubResource("DecorativeSpineBand")
+
+[node name="Book2_12" type="MeshInstance3D" parent="."]
+position = Vector3(0.31199999999999994, 1.224, 0.018)
+mesh = SubResource("Book2_12Mesh")
+
+[node name="Book2_12Foil" type="MeshInstance3D" parent="."]
+position = Vector3(0.31199999999999994, 1.16946, 0.1038)
+mesh = SubResource("DecorativeSpineBand")
+
+[node name="Book2_13" type="MeshInstance3D" parent="."]
+position = Vector3(0.3929999999999999, 1.2625, 0.018)
+mesh = SubResource("Book2_13Mesh")
+
+[node name="Book2_13Foil" type="MeshInstance3D" parent="."]
+position = Vector3(0.3929999999999999, 1.18717, 0.1038)
+mesh = SubResource("DecorativeSpineBand")
+
+[node name="Book2_14" type="MeshInstance3D" parent="."]
+position = Vector3(0.4740000000000001, 1.2405, 0.018)
+mesh = SubResource("Book2_14Mesh")
+
+[node name="Book2_14Foil" type="MeshInstance3D" parent="."]
+position = Vector3(0.4740000000000001, 1.17705, 0.1038)
+mesh = SubResource("DecorativeSpineBand")
+
+[node name="Book2_15" type="MeshInstance3D" parent="."]
+position = Vector3(0.555, 1.2185, 0.018)
+mesh = SubResource("Book2_15Mesh")
+
+[node name="Book2_15Foil" type="MeshInstance3D" parent="."]
+position = Vector3(0.555, 1.16693, 0.1038)
+mesh = SubResource("DecorativeSpineBand")
+
+[node name="Book3_0" type="MeshInstance3D" parent="."]
+position = Vector3(-0.66, 1.7525, 0.018)
+mesh = SubResource("Book3_0Mesh")
+
+[node name="Book3_0Foil" type="MeshInstance3D" parent="."]
+position = Vector3(-0.66, 1.67717, 0.1038)
+mesh = SubResource("DecorativeSpineBand")
+
+[node name="Book3_1" type="MeshInstance3D" parent="."]
+position = Vector3(-0.5790000000000001, 1.7305, 0.018)
+mesh = SubResource("Book3_1Mesh")
+
+[node name="Book3_1Foil" type="MeshInstance3D" parent="."]
+position = Vector3(-0.5790000000000001, 1.66705, 0.1038)
+mesh = SubResource("DecorativeSpineBand")
+
+[node name="Book3_2" type="MeshInstance3D" parent="."]
+position = Vector3(-0.498, 1.7085, 0.018)
+mesh = SubResource("Book3_2Mesh")
+
+[node name="Book3_2Foil" type="MeshInstance3D" parent="."]
+position = Vector3(-0.498, 1.65693, 0.1038)
+mesh = SubResource("DecorativeSpineBand")
+
+[node name="Book3_3" type="MeshInstance3D" parent="."]
+position = Vector3(-0.41700000000000004, 1.7469999999999999, 0.018)
+mesh = SubResource("Book3_3Mesh")
+
+[node name="Book3_3Foil" type="MeshInstance3D" parent="."]
+position = Vector3(-0.41700000000000004, 1.67464, 0.1038)
+mesh = SubResource("DecorativeSpineBand")
+
+[node name="Book3_4" type="MeshInstance3D" parent="."]
+position = Vector3(-0.336, 1.725, 0.018)
+mesh = SubResource("Book3_4Mesh")
+
+[node name="Book3_4Foil" type="MeshInstance3D" parent="."]
+position = Vector3(-0.336, 1.66452, 0.1038)
+mesh = SubResource("DecorativeSpineBand")
+
+[node name="Book3_5" type="MeshInstance3D" parent="."]
+position = Vector3(-0.255, 1.703, 0.018)
+mesh = SubResource("Book3_5Mesh")
+
+[node name="Book3_5Foil" type="MeshInstance3D" parent="."]
+position = Vector3(-0.255, 1.6544, 0.1038)
+mesh = SubResource("DecorativeSpineBand")
+
+[node name="Book3_6" type="MeshInstance3D" parent="."]
+position = Vector3(-0.17400000000000004, 1.7415, 0.018)
+mesh = SubResource("Book3_6Mesh")
+
+[node name="Book3_6Foil" type="MeshInstance3D" parent="."]
+position = Vector3(-0.17400000000000004, 1.67211, 0.1038)
+mesh = SubResource("DecorativeSpineBand")
+
+[node name="Book3_7" type="MeshInstance3D" parent="."]
+position = Vector3(-0.09299999999999997, 1.7195, 0.018)
+mesh = SubResource("Book3_7Mesh")
+
+[node name="Book3_7Foil" type="MeshInstance3D" parent="."]
+position = Vector3(-0.09299999999999997, 1.66199, 0.1038)
+mesh = SubResource("DecorativeSpineBand")
+
+[node name="Book3_8" type="MeshInstance3D" parent="."]
+position = Vector3(-0.01200000000000001, 1.758, 0.018)
+mesh = SubResource("Book3_8Mesh")
+
+[node name="Book3_8Foil" type="MeshInstance3D" parent="."]
+position = Vector3(-0.01200000000000001, 1.6797, 0.1038)
+mesh = SubResource("DecorativeSpineBand")
+
+[node name="Book3_9" type="MeshInstance3D" parent="."]
+position = Vector3(0.06899999999999995, 1.736, 0.018)
+mesh = SubResource("Book3_9Mesh")
+
+[node name="Book3_9Foil" type="MeshInstance3D" parent="."]
+position = Vector3(0.06899999999999995, 1.66958, 0.1038)
+mesh = SubResource("DecorativeSpineBand")
+
+[node name="Book3_10" type="MeshInstance3D" parent="."]
+position = Vector3(0.15000000000000002, 1.714, 0.018)
+mesh = SubResource("Book3_10Mesh")
+
+[node name="Book3_10Foil" type="MeshInstance3D" parent="."]
+position = Vector3(0.15000000000000002, 1.65946, 0.1038)
+mesh = SubResource("DecorativeSpineBand")
+
+[node name="Book3_11" type="MeshInstance3D" parent="."]
+position = Vector3(0.23099999999999998, 1.7525, 0.018)
+mesh = SubResource("Book3_11Mesh")
+
+[node name="Book3_11Foil" type="MeshInstance3D" parent="."]
+position = Vector3(0.23099999999999998, 1.67717, 0.1038)
+mesh = SubResource("DecorativeSpineBand")

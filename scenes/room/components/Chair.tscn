@@ -1,0 +1,127 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://materials/upholstery.gdshader" id="cloth"]
+
+[sub_resource type="ShaderMaterial" id="Leather"]
+shader = ExtResource("cloth")
+shader_parameter/base_color = Color(0.46, 0.31, 0.23, 1)
+
+[sub_resource type="ShaderMaterial" id="Linen"]
+shader = ExtResource("cloth")
+shader_parameter/base_color = Color(0.79, 0.68, 0.54, 1)
+
+[sub_resource type="StandardMaterial3D" id="LegWood"]
+albedo_color = Color(0.25, 0.15, 0.1, 1)
+roughness = 0.83
+
+[sub_resource type="CylinderMesh" id="Leg"]
+material = SubResource("LegWood")
+top_radius = 0.037
+bottom_radius = 0.023
+height = 0.17
+radial_segments = 12
+
+[sub_resource type="BoxMesh" id="BaseMesh"]
+material = SubResource("Leather")
+size = Vector3(0.83, 0.24, 0.77)
+subdivide_width = 17
+subdivide_height = 17
+subdivide_depth = 17
+
+[sub_resource type="BoxMesh" id="SeatCushionMesh"]
+material = SubResource("Leather")
+size = Vector3(0.62, 0.17, 0.61)
+subdivide_width = 17
+subdivide_height = 17
+subdivide_depth = 17
+
+[sub_resource type="BoxMesh" id="BackrestMesh"]
+material = SubResource("Leather")
+size = Vector3(0.77, 0.68, 0.2)
+subdivide_width = 17
+subdivide_height = 17
+subdivide_depth = 17
+
+[sub_resource type="BoxMesh" id="LeftArmMesh"]
+material = SubResource("Leather")
+size = Vector3(0.18, 0.34, 0.7)
+subdivide_width = 17
+subdivide_height = 17
+subdivide_depth = 17
+
+[sub_resource type="BoxMesh" id="RightArmMesh"]
+material = SubResource("Leather")
+size = Vector3(0.18, 0.34, 0.7)
+subdivide_width = 17
+subdivide_height = 17
+subdivide_depth = 17
+
+[sub_resource type="BoxMesh" id="ThrowPillowMesh"]
+material = SubResource("Linen")
+size = Vector3(0.37, 0.37, 0.14)
+subdivide_width = 17
+subdivide_height = 17
+subdivide_depth = 17
+
+[sub_resource type="BoxShape3D" id="ChairShape"]
+size = Vector3(0.87, 0.98, 0.82)
+
+[node name="Chair" type="StaticBody3D"]
+
+[node name="LegLB" type="MeshInstance3D" parent="."]
+position = Vector3(-0.32, 0.085, -0.3)
+mesh = SubResource("Leg")
+
+[node name="LegLF" type="MeshInstance3D" parent="."]
+position = Vector3(-0.32, 0.085, 0.3)
+mesh = SubResource("Leg")
+
+[node name="LegRB" type="MeshInstance3D" parent="."]
+position = Vector3(0.32, 0.085, -0.3)
+mesh = SubResource("Leg")
+
+[node name="LegRF" type="MeshInstance3D" parent="."]
+position = Vector3(0.32, 0.085, 0.3)
+mesh = SubResource("Leg")
+
+[node name="Base" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.29, 0)
+mesh = SubResource("BaseMesh")
+instance_shader_parameters/half_size = Vector3(0.415, 0.12, 0.385)
+instance_shader_parameters/radius = 0.072
+
+[node name="SeatCushion" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.46, 0.06)
+mesh = SubResource("SeatCushionMesh")
+instance_shader_parameters/half_size = Vector3(0.31, 0.085, 0.305)
+instance_shader_parameters/radius = 0.07
+
+[node name="Backrest" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.79, -0.29)
+mesh = SubResource("BackrestMesh")
+instance_shader_parameters/half_size = Vector3(0.385, 0.34, 0.1)
+instance_shader_parameters/radius = 0.085
+rotation = Vector3(-0.18, 0, 0)
+
+[node name="LeftArm" type="MeshInstance3D" parent="."]
+position = Vector3(-0.36, 0.48, 0.03)
+mesh = SubResource("LeftArmMesh")
+instance_shader_parameters/half_size = Vector3(0.09, 0.17, 0.35)
+instance_shader_parameters/radius = 0.078
+
+[node name="RightArm" type="MeshInstance3D" parent="."]
+position = Vector3(0.36, 0.48, 0.03)
+mesh = SubResource("RightArmMesh")
+instance_shader_parameters/half_size = Vector3(0.09, 0.17, 0.35)
+instance_shader_parameters/radius = 0.078
+
+[node name="ThrowPillow" type="MeshInstance3D" parent="."]
+position = Vector3(0.08, 0.68, -0.145)
+mesh = SubResource("ThrowPillowMesh")
+instance_shader_parameters/half_size = Vector3(0.185, 0.185, 0.07)
+instance_shader_parameters/radius = 0.061
+rotation = Vector3(-0.28, 0, -0.17)
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.49, 0)
+shape = SubResource("ChairShape")
