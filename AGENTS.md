@@ -23,5 +23,4 @@ This is a Godot 4.7 GDScript project targeting Meta Quest 3 through OpenXR. One 
 
 - Run Godot with `--headless --editor --path . --quit` after changing scenes or scripts.
 - Run the desktop smoke test with `--path . --headless --quit-after 120` when practical.
-- Keep `IMPLEMENTATION_PLAN.md` and the manual-test notes in `README.md` current.
 
