@@ -44,9 +44,9 @@ func _update_grab(controller: XRController3D, slot: GrabSlot, tracker_name: Stri
 	_show_pointer(slot, tracked, hand + forward * 0.22)
 	if is_instance_valid(slot.held):
 		if grip < 0.35:
-			slot.drop()
+			slot.drop(hand + forward * 0.22 if tracked else Vector3.INF)
 		else:
-			slot.move_held(hand + forward * 0.22, delta)
+			_move_held(slot, hand + forward * 0.22, forward, delta)
 	elif grip > 0.65:
 		if not slot.pick_near(hand, 0.16):
 			slot.pick_from_ray(hand, hand + forward * 1.15, [body.get_rid()])
@@ -66,11 +66,23 @@ func _update_pinch(tracker: XRHandTracker, slot: GrabSlot, delta: float) -> void
 	_show_pointer(slot, true, pinch_center)
 	if is_instance_valid(slot.held):
 		if pinch_distance > 0.043:
-			slot.drop()
+			slot.drop(pinch_center)
 		else:
-			slot.move_held(pinch_center, delta)
+			var distal := tracker.get_hand_joint_transform(XRHandTracker.HAND_JOINT_INDEX_FINGER_PHALANX_DISTAL).origin
+			var direction := (origin.global_basis * XRServer.get_reference_frame().basis * (index - distal)).normalized()
+			_move_held(slot, pinch_center, direction, delta)
 	elif pinch_distance < 0.027:
 		slot.pick_near(pinch_center, 0.095)
+
+
+func _move_held(slot: GrabSlot, target: Vector3, direction: Vector3, delta: float) -> void:
+	var tool := slot.held as WhiteboardTool
+	var excluded: Array[RID] = [body.get_rid()]
+	if tool:
+		tool.aim(tool.contact_direction(target, direction, excluded), delta)
+	slot.move_held(target, delta)
+	if tool:
+		tool.write_from_tip(excluded)
 
 
 func _show_pointer(slot: GrabSlot, tracked: bool, point: Vector3) -> void:

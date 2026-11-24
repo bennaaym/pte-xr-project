@@ -14,6 +14,8 @@
 
 [ext_resource type="PackedScene" path="res://scenes/room/components/Book.tscn" id="Book"]
 
+[ext_resource type="PackedScene" path="res://scenes/room/components/Whiteboard.tscn" id="Board"]
+
 [sub_resource type="ShaderMaterial" id="WovenRug"]
 shader = ExtResource("surface")
 shader_parameter/base_color = Color(0.55, 0.49, 0.4, 1)
@@ -174,6 +176,10 @@ radial_segments = 12
 rings = 6
 
 [node name="VirtualRoom" type="Node3D"]
+
+[node name="Whiteboard" parent="." instance=ExtResource("Board")]
+position = Vector3(3.15, 1.53, 0.7)
+rotation = Vector3(0, -1.5708, 0)
 
 [node name="RoomShell" parent="." instance=ExtResource("Shell")]
 position = Vector3(0, 0, 0)

@@ -12,6 +12,7 @@ const SCENES := [
 	"res://scenes/room/components/Chair.tscn",
 	"res://scenes/room/components/Fireplace.tscn",
 	"res://scenes/room/components/Book.tscn",
+	"res://scenes/room/components/Whiteboard.tscn",
 ]
 
 var _failures: Array[String] = []
@@ -83,6 +84,52 @@ func _run() -> void:
 	Input.action_release("move_left")
 	_check(player.global_position.x < start_position.x - 0.3, "Desktop movement should change position")
 
+	var board := main.get_node("VirtualRoom/Whiteboard") as Whiteboard
+	var marker := board.get_node("Marker") as WhiteboardTool
+	var eraser := board.get_node("Eraser") as WhiteboardTool
+	var marker_home := marker.transform
+	var eraser_home := eraser.transform
+	_check(marker.docked and eraser.docked, "Both whiteboard tools should start secured in the tray")
+	var center := Whiteboard.CANVAS_SIZE / 2
+	var blank := board.canvas.get_pixelv(center)
+	var first_point := board.surface.to_global(Vector3(-0.08, 0, 0))
+	var second_point := board.surface.to_global(Vector3(0.08, 0, 0))
+	for point in [first_point, second_point]:
+		var normal := board.global_basis.z
+		marker.write_hit(marker.board_hit(point + normal * 0.4, point - normal * 0.02, []))
+	_check(board.canvas.get_pixelv(center) != blank, "A writing stroke must fill the gap between samples")
+	marker.end_stroke()
+	var erase_point := board.surface.global_position
+	var board_normal := board.global_basis.z
+	_check(grab.try_pick(eraser), "The eraser must work with the shared grab slot")
+	var flush_direction := eraser.contact_direction(erase_point + board_normal * 0.03, Vector3.FORWARD, [])
+	eraser.aim(flush_direction)
+	_check(eraser.global_basis.z.dot(board_normal) > 0.99, "The broad pad should face the board")
+	eraser.global_position = erase_point + board_normal * (eraser.tip_offset + 0.005)
+	eraser.write_from_tip([])
+	_check(board.canvas.get_pixelv(center) == blank, "Touching the board with the eraser must restore the blank surface")
+	grab.drop()
+	_check(not eraser.docked and not eraser.freeze, "A drop away from the tray should preserve normal gravity")
+	marker.write_hit(marker.board_hit(first_point + board_normal * 0.4, first_point - board_normal * 0.02, []))
+	marker.write_hit({})
+	marker.write_hit(marker.board_hit(second_point + board_normal * 0.4, second_point - board_normal * 0.02, []))
+	_check(board.canvas.get_pixelv(center) == blank, "Lifting the marker must break the stroke")
+
+	_check(grab.pick_near(marker.global_position, 0.04), "The marker should be grabbable while docked")
+	var resting_marker := marker.global_position
+	var move_target := resting_marker + Vector3.UP * 0.06
+	grab.move_held(move_target, 1.0 / 60.0)
+	_check(marker.global_position.y > resting_marker.y and marker.global_position.y < move_target.y, "The marker should ease toward its target")
+	grab.drop(board.tray.global_position + Vector3.UP * 0.1)
+	_check(marker.docked and marker.freeze and marker.transform.is_equal_approx(marker_home), "A nearby release should restore the marker tray pose")
+
+	_check(grab.try_pick(eraser), "The eraser should remain selectable after a drop")
+	var tray_center := board.tray.global_position
+	var placement := eraser.placement_point(tray_center + Vector3.UP * 0.35, tray_center - Vector3.UP * 0.04, [])
+	_check(placement.is_finite(), "A desktop aim ray should recognize the tray")
+	grab.drop(placement)
+	_check(eraser.docked and eraser.freeze and eraser.transform.is_equal_approx(eraser_home), "An aimed drop should restore the eraser tray pose")
+
 	var lighting := main.get_node("RoomLighting")
 	lighting.call("apply_preset", 1)
 	var warm_parameters: Dictionary = lighting.call("get_lighting_parameters")
@@ -93,7 +140,7 @@ func _run() -> void:
 
 	main.free()
 	if _failures.is_empty():
-		print("[SmokeTest] PASS - scenes, scale, lighting, desktop movement and grab physics")
+		print("[SmokeTest] PASS - scenes, desktop movement, grab physics, lighting, and whiteboard")
 		quit(0)
 	else:
 		for failure in _failures:

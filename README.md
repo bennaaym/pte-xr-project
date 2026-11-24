@@ -28,6 +28,8 @@ Desktop controls:
 
 On Quest, use the left thumbstick to walk. Hold either controller's grip near a movable object or while pointing at it, then release the grip to drop it. With optical hand tracking active, pinch near the object and open your fingers to release it. The table stacks, mantel book, side-table book and mug, and two shelf books are movable. The rest of the bookshelf is scenery.
 
+The whiteboard is on the right wall. On desktop, aim at a tool in its tray and press `E` or click to pick it up. Aim at the board and hold left-click while moving the mouse to write or erase. Release left-click to lift the tool. Aim at the tray and press `E` to return the tool. In XR, grab or pinch a tool and bring it to the board. Lift it to break the stroke and release it near the tray to return it. The board starts blank each run.
+
 ## Scene structure
 
 - `scenes/Main.tscn`: runtime selection, furnished room, world environment, lighting

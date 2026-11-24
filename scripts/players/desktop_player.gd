@@ -57,7 +57,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		)
 	elif event is InputEventMouseButton and event.pressed:
 		if event.button_index == MOUSE_BUTTON_LEFT and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-			_grab_requested = true
+			_grab_requested = not grab.held is WhiteboardTool
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	elif event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_E:
 		_grab_requested = true
@@ -80,11 +80,33 @@ func _physics_process(delta: float) -> void:
 	velocity.z = world_direction.z * speed
 	move_and_slide()
 	var forward := -camera.global_basis.z
+	var reach := camera.global_position + forward * 2.2
+	var excluded: Array[RID] = [get_rid()]
 	if _grab_requested:
 		_grab_requested = false
 		if is_instance_valid(grab.held):
-			grab.drop()
+			var held_tool := grab.held as WhiteboardTool
+			var placement := held_tool.placement_point(camera.global_position, reach, excluded) if held_tool else Vector3.INF
+			grab.drop(placement)
 		else:
-			grab.pick_from_ray(camera.global_position, camera.global_position + forward * 2.2, [get_rid()])
-	grab.move_held(camera.global_position + forward * 1.0, delta)
+			grab.pick_from_ray(camera.global_position, reach, excluded)
+	var tool := grab.held as WhiteboardTool
+	if not tool:
+		grab.move_held(camera.global_position + forward * 1.0, delta)
+		return
+
+	var writing := Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
+	var hit := tool.board_hit(camera.global_position, reach, excluded) if writing else {}
+	if not writing or hit.is_empty():
+		tool.end_stroke()
+		tool.aim(forward, delta)
+		grab.move_held(camera.global_position + forward * 0.85 - camera.global_basis.y * 0.15, delta)
+		return
+
+	var target: Vector3 = hit["position"]
+	var normal: Vector3 = hit["normal"]
+	var direction := -normal if tool.erases else forward
+	tool.aim(direction, delta)
+	grab.move_held(target - direction * tool.tip_offset + normal * 0.010, delta)
+	tool.write_from_tip(excluded)
 
