@@ -6,11 +6,13 @@ Validated against Godot 4.7.2 and Godot OpenXR Vendors 5.1.0-stable source on 20
 
 The plugin exposes `OpenXRFbPassthroughExtension` as an engine singleton. Runtime code checks `is_passthrough_supported()` and the OpenXR interface's supported environment blend modes before enabling alpha-blended reconstruction passthrough. The project keeps an opaque fallback for desktop and unsupported runtimes.
 
+The app launches in the virtual room. The right Touch controller's **A** button toggles passthrough and hides the opaque room shell, door, and rug while leaving furniture and props visible. The toggle stays inside the app's OpenXR session.
+
 The extension also exposes brightness/contrast/saturation and color-LUT filters. They are intentionally not applied in this milestone because that would begin the research contribution before a calibrated design exists.
 
 ## Environment depth
 
-The enabled setting is `xr/openxr/extensions/meta/environment_depth`. Depth is started only after `OpenXRInterface.session_begun`, using:
+The enabled extension setting is `xr/openxr/extensions/meta/environment_depth`. If `request_environment_depth` is enabled on `XRRuntime`, depth runs during app passthrough, using:
 
 - `OpenXRMetaEnvironmentDepthExtension.is_environment_depth_supported()`
 - `OpenXRMetaEnvironmentDepthExtension.start_environment_depth()`

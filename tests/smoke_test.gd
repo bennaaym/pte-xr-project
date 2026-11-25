@@ -45,6 +45,9 @@ func _run() -> void:
 	_check(main.get_node_or_null("RoomLighting") != null, "Main is missing RoomLighting")
 	_check(main.get_node("XRPlayer").visible == false, "XRPlayer should be disabled in headless fallback")
 	_check(main.get_node("DesktopPlayer").visible == true, "DesktopPlayer should be active in headless fallback")
+	var xr_runtime := main.get_node("XRRuntime") as XRRuntime
+	_check(not xr_runtime.set_passthrough_enabled(true), "Desktop must reject the XR passthrough toggle")
+	_check(main.get_node("VirtualRoom/RoomShell").visible and not root.transparent_bg, "Desktop must retain the opaque room")
 
 	var floor_mesh := main.get_node("VirtualRoom/RoomShell/Floor/Mesh") as MeshInstance3D
 	var floor_box := floor_mesh.mesh as BoxMesh
