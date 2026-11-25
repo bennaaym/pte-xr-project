@@ -1,7 +1,7 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://du0l2ce88vyvj"]
 
-[ext_resource type="Script" path="res://scripts/players/xr_player.gd" id="1_player"]
-[ext_resource type="Script" path="res://scripts/interaction/grab_slot.gd" id="2_grab"]
+[ext_resource type="Script" uid="uid://cdxib74an8m4l" path="res://scripts/players/xr_player.gd" id="1_player"]
+[ext_resource type="Script" uid="uid://gaemp2lp3h7c" path="res://scripts/interaction/grab_slot.gd" id="2_grab"]
 
 [sub_resource type="CapsuleShape3D" id="Shape_player"]
 radius = 0.26
@@ -18,55 +18,51 @@ height = 0.018
 radial_segments = 12
 rings = 6
 
-[node name="XRPlayer" type="Node3D"]
+[node name="XRPlayer" type="Node3D" unique_id=169542344]
 script = ExtResource("1_player")
 
-[node name="WalkingBody" type="CharacterBody3D" parent="."]
+[node name="WalkingBody" type="CharacterBody3D" parent="." unique_id=1216689756]
 collision_layer = 0
 motion_mode = 1
 
-[node name="Collision" type="CollisionShape3D" parent="WalkingBody"]
-position = Vector3(0, 0.77, 0)
+[node name="Collision" type="CollisionShape3D" parent="WalkingBody" unique_id=136245005]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.77, 0)
 shape = SubResource("Shape_player")
 
-[node name="XROrigin3D" type="XROrigin3D" parent="."]
+[node name="XROrigin3D" type="XROrigin3D" parent="." unique_id=628830732]
 
-[node name="XRCamera3D" type="XRCamera3D" parent="XROrigin3D"]
-near = 0.05
+[node name="XRCamera3D" type="XRCamera3D" parent="XROrigin3D" unique_id=1398214186]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.009310365, 0, -0.0050861835)
 far = 100.0
 
-[node name="EnvironmentDepth" type="OpenXRMetaEnvironmentDepth" parent="XROrigin3D/XRCamera3D"]
-bilinear_filtering = true
-render_priority = -50
-reprojection_offset_scale = 0.005
+[node name="EnvironmentDepth" type="OpenXRMetaEnvironmentDepth" parent="XROrigin3D/XRCamera3D" unique_id=1047864751]
 
-[node name="LeftHandTracker" type="XRNode3D" parent="XROrigin3D"]
+[node name="LeftHandTracker" type="XRNode3D" parent="XROrigin3D" unique_id=1068688297]
 tracker = &"/user/hand_tracker/left"
 
-[node name="RightHandTracker" type="XRNode3D" parent="XROrigin3D"]
+[node name="RightHandTracker" type="XRNode3D" parent="XROrigin3D" unique_id=1036317755]
 tracker = &"/user/hand_tracker/right"
 
-[node name="LeftController" type="XRController3D" parent="XROrigin3D"]
+[node name="LeftController" type="XRController3D" parent="XROrigin3D" unique_id=1641276638]
 tracker = &"left_hand"
 pose = &"aim"
 
-[node name="RightController" type="XRController3D" parent="XROrigin3D"]
+[node name="RightController" type="XRController3D" parent="XROrigin3D" unique_id=1450187468]
 tracker = &"right_hand"
 pose = &"aim"
 
-[node name="LeftGrab" type="Node3D" parent="XROrigin3D"]
+[node name="LeftGrab" type="Node3D" parent="XROrigin3D" unique_id=1734726471]
 script = ExtResource("2_grab")
 
-[node name="Pointer" type="MeshInstance3D" parent="XROrigin3D/LeftGrab"]
+[node name="Pointer" type="MeshInstance3D" parent="XROrigin3D/LeftGrab" unique_id=121720742]
 visible = false
 cast_shadow = 0
 mesh = SubResource("Mesh_pointer")
 
-[node name="RightGrab" type="Node3D" parent="XROrigin3D"]
+[node name="RightGrab" type="Node3D" parent="XROrigin3D" unique_id=1100265367]
 script = ExtResource("2_grab")
 
-[node name="Pointer" type="MeshInstance3D" parent="XROrigin3D/RightGrab"]
+[node name="Pointer" type="MeshInstance3D" parent="XROrigin3D/RightGrab" unique_id=306838811]
 visible = false
 cast_shadow = 0
 mesh = SubResource("Mesh_pointer")
-

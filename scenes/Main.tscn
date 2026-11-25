@@ -28,7 +28,7 @@ environment = SubResource("Environment_room")
 world_environment_path = NodePath("../WorldEnvironment")
 
 [node name="XRPlayer" parent="." unique_id=615197951 instance=ExtResource("4_xr_player")]
-position = Vector3(0, 0, 2.85)
+position = Vector3(0, 0, 2.3)
 visible = false
 
 [node name="DesktopPlayer" parent="." unique_id=1206626981 instance=ExtResource("5_desktop")]
