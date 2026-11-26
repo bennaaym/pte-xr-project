@@ -6,13 +6,27 @@ Validated against Godot 4.7.2 and Godot OpenXR Vendors 5.1.0-stable source on 20
 
 The plugin exposes `OpenXRFbPassthroughExtension` as an engine singleton. Runtime code checks `is_passthrough_supported()` and the OpenXR interface's supported environment blend modes before enabling alpha-blended reconstruction passthrough. The project keeps an opaque fallback for desktop and unsupported runtimes.
 
-The app launches in the virtual room. The right Touch controller's **A** button toggles passthrough and hides the opaque room shell, door, and rug while leaving furniture and props visible. The toggle stays inside the app's OpenXR session.
+The app launches in the virtual room. `XRRuntime.ViewMode` has three modes: virtual room, passthrough body (right **A** toggles it), and room passthrough (left **X** toggles it). A head-locked label shows the mode after each change. Room passthrough hides the opaque room shell, door, and rug while leaving furniture and props visible. All modes stay inside the app's OpenXR session.
+
+## Passthrough body (Meta passthrough geometry)
+
+The body mode keeps the opaque virtual room and shows the passthrough camera image only on proxy meshes for the user's body. `PassthroughBody` (a child of `XROrigin3D`) creates `OpenXRFbPassthroughGeometry` nodes with `enable_hole_punch` on:
+
+- **Hands:** with hand tracking, a capsule per finger bone (sized from the tracked joint radii), a palm box, and a wrist capsule. With controllers, a hand-sized box around each grip pose.
+- **Arms:** upper-arm and forearm capsules from two-bone IK between an estimated shoulder (offset from the head in its smoothed yaw frame) and the wrist.
+- **Torso:** a box below the head.
+
+**B** cycles hands, hands and arms (default), and upper body. Each proxy is about 1.2 cm larger than the tracked size, so the real edges stay inside the window.
+
+The plugin only creates geometry instances once passthrough has started with a projected layer, so `XRRuntime` adds the proxies before it starts passthrough. Switching directly between body and room passthrough stops passthrough for 0.5 s first. The log line `[XR] Passthrough running, layer purpose N` reports the layer (2 = projected).
+
+Proxies show the camera image wherever they are, even where there is no real body (for example between a bent arm's estimated bones). Real objects touching the body are not shown, and legs are not covered. Virtual furniture in front of a proxy hides it, because the hole-punch mesh is depth-tested.
 
 The extension also exposes brightness/contrast/saturation and color-LUT filters. They are intentionally not applied in this milestone because that would begin the research contribution before a calibrated design exists.
 
 ## Environment depth
 
-The enabled extension setting is `xr/openxr/extensions/meta/environment_depth`. If `request_environment_depth` is enabled on `XRRuntime`, depth runs during app passthrough, using:
+The enabled extension setting is `xr/openxr/extensions/meta/environment_depth`. Depth only runs during room passthrough, and only if `request_environment_depth` is enabled on `XRRuntime`. The passthrough body does not use depth. It uses:
 
 - `OpenXRMetaEnvironmentDepthExtension.is_environment_depth_supported()`
 - `OpenXRMetaEnvironmentDepthExtension.start_environment_depth()`

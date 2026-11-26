@@ -26,10 +26,13 @@ Import `project.godot` and press **F5**. Godot uses desktop mode when OpenXR is 
 
 Use the left thumbstick to walk. Hold the controller grip or pinch to pick up props. Touch the board with a tool to write or erase, and release it near the tray to return it. Aim and pull the trigger or pinch near a wall switch to change the lighting.
 
-Press **A on the right Touch controller** to switch between the virtual room and in-app passthrough. Passthrough hides the room shell and leaves the virtual furniture and props visible. Press **A** again to restore the room.
+View modes (a label in front of you shows the current one):
+
+- **A (right controller):** toggles the **passthrough body**. The virtual room stays, and the passthrough camera image is shown only on proxy meshes for your hands, arms, and torso (Meta passthrough geometry). Press **B** to cycle the parts: hands, hands and arms (default), upper body.
+- **X (left controller):** toggles **room passthrough**. The room shell is hidden and the whole real room is visible behind the virtual furniture and props.
 
 ## Progress
 
 - **Implemented:** Furnished room, desktop fallback, XR input, prop pickup and drop, whiteboard, and three exclusive lighting switches. Desktop smoke tests passed. The Quest export preset is configured.
-- **Left to verify:** Test the in-app passthrough toggle and optional environment-depth occlusion on the headset. Depth can be enabled on the `XRRuntime` node in `scenes/Main.tscn`.
-- **Research work remaining:** Body cutout and color correction. RGB frame access requires a separate Android Camera2 integration. [XR capability notes](docs/XR_CAPABILITIES.md)
+- **Left to verify:** Test the passthrough body on the headset: the projected layer starts, proxies line up with hands and arms (controllers and hand tracking), and frame rate. Proxy placement passes a desktop check (`tests/passthrough_body_check.gd`). Room-passthrough depth occlusion can be enabled on the `XRRuntime` node in `scenes/Main.tscn`.
+- **Research work remaining:** Proxy fit and color correction. RGB frame access requires a separate Android Camera2 integration. [XR capability notes](docs/XR_CAPABILITIES.md)

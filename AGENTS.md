@@ -17,7 +17,8 @@ This is a Godot 4.7 GDScript project targeting Meta Quest 3 through OpenXR. One 
 - Verify vendor-specific APIs against the installed `addons/godotopenxrvendors` version before use.
 - Never assume an OpenXR runtime, passthrough, environment depth, or hand tracking is available.
 - Do not claim Quest behavior is verified without an on-headset test.
-- Do not implement the PTE cutout, segmentation, or color-correction contribution in the initial scaffold.
+- The passthrough body uses Meta passthrough geometry (`OpenXRFbPassthroughGeometry` proxies built by `PassthroughBody`). Proxies must be in the tree before passthrough starts, so the plugin creates a projected layer. The earlier depth-keying cutout is archived in `archive/pte_depth_cutout/` and is not part of the build.
+- Do not implement ML segmentation or color correction until the user asks for them.
 
 ## Validation
 
