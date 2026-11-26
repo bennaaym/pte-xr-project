@@ -6,24 +6,17 @@ Validated against Godot 4.7.2 and Godot OpenXR Vendors 5.1.0-stable source on 20
 
 The plugin exposes `OpenXRFbPassthroughExtension` as an engine singleton. Runtime code checks `is_passthrough_supported()` and the OpenXR interface's supported environment blend modes before enabling alpha-blended reconstruction passthrough. The project keeps an opaque fallback for desktop and unsupported runtimes.
 
-The app launches in the virtual room. The right Touch controller's **A** button toggles passthrough and hides the opaque room shell, door, and rug while leaving furniture and props visible. The toggle stays inside the app's OpenXR session.
-
-The extension also exposes brightness/contrast/saturation and color-LUT filters. They are intentionally not applied in this milestone because that would begin the research contribution before a calibrated design exists.
-
-## Environment depth
-
-The enabled extension setting is `xr/openxr/extensions/meta/environment_depth`. If `request_environment_depth` is enabled on `XRRuntime`, depth runs during app passthrough, using:
-
-- `OpenXRMetaEnvironmentDepthExtension.is_environment_depth_supported()`
-- `OpenXRMetaEnvironmentDepthExtension.start_environment_depth()`
-- `OpenXRMetaEnvironmentDepthExtension.is_environment_depth_started()`
-- `OpenXRMetaEnvironmentDepthExtension.stop_environment_depth()`
-
-`OpenXRMetaEnvironmentDepth` is parented to the XR camera so the depth image can populate Godot's depth buffer. Its reprojection remains at conservative plugin defaults. The low-resolution sensor and reprojection can cause boundary errors, particularly at floors and walls; tuning belongs in a later, headset-tested phase.
+The OpenXR session automatically enables mesh passthrough when supported. The room stays opaque outside the tracked hand, arm, and torso masks. The runtime restores opaque VR if the compositor layer fails to start.
 
 ## Hand tracking
 
-Core OpenXR hand tracking and the Meta hand mesh and aim extensions are enabled in project settings. The XR player reads the index and thumb tip positions from `/user/hand_tracker/left` and `/user/hand_tracker/right` to detect a pinch near movable props. Touch controllers use the `grip` action. Physical Quest verification is pending.
+Core OpenXR hand tracking and the Meta hand mesh and aim extensions are enabled in project settings. `OpenXRFbHandTrackingMesh` provides each skinned hand and `XRHandModifier3D` poses it. The hand mesh material opens the compositor layer inside the visible silhouette while respecting opaque virtual geometry. A hand is hidden if unobstructed tracking is unavailable. The XR player also uses the tracked index and thumb tips to detect pinches, and Touch controllers use the `grip` action.
+
+## Upper-body tracking
+
+Meta body tracking provides joint positions for the upper-arm and forearm capsules and the torso ellipsoid. Each proxy hides when its required joints are unavailable. The independent hand masks can still render when only hand tracking is available. The body proxies approximate the user's silhouette, so fit can vary with body shape, posture, and clothing.
+
+For a Quest smoke test, launch the app, grant body tracking permission if prompted, and set down both controllers. Move each arm and look at your torso. Check that openings follow your body in both eyes, preserve the rest of the virtual room, and disappear when tracking is lost.
 
 ## RGB passthrough camera access
 
@@ -35,7 +28,7 @@ A future implementation therefore needs a small Android/Godot native bridge (Kot
 2. Identifies passthrough cameras through Meta's Camera2 vendor metadata.
 3. Streams frames and calibration/timestamp data into Godot without blocking rendering.
 4. Defines privacy, retention, and user-consent behavior before collecting camera data.
-5. Is tested against simultaneous OpenXR passthrough/depth use on the target firmware.
+5. Is tested alongside OpenXR passthrough on the target firmware.
 
 Do not assume the passthrough compositor image and Camera2 frames are pixel-aligned or synchronized. Calibration and latency must be measured on-device before using RGB for PTE color correction.
 
@@ -43,7 +36,6 @@ Do not assume the passthrough compositor image and Camera2 frames are pixel-alig
 
 - Godot XR setup and renderer guidance: <https://docs.godotengine.org/en/stable/tutorials/xr/setting_up_xr.html>
 - OpenXR Vendors Meta passthrough: <https://godotvr.github.io/godot_openxr_vendors/manual/meta/passthrough.html>
-- OpenXR Vendors Meta environment depth: <https://godotvr.github.io/godot_openxr_vendors/manual/meta/environment_depth.html>
 - OpenXR Vendors Meta hand tracking: <https://godotvr.github.io/godot_openxr_vendors/manual/meta/hand_tracking.html>
 - Meta native passthrough Camera2 API: <https://developers.meta.com/vr/documentation/native/android/pca-native-overview/>
 

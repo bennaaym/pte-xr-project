@@ -2,16 +2,12 @@ class_name UpperBodyMask
 extends Node3D
 
 const TRACKER_NAME := &"/user/body_tracker"
-const BODY_EXTENSION := &"OpenXRFbBodyTrackingExtension"
 
 @onready var torso: MeshInstance3D = $Torso
 @onready var left_upper_arm: MeshInstance3D = $LeftUpperArm
 @onready var left_forearm: MeshInstance3D = $LeftForearm
 @onready var right_upper_arm: MeshInstance3D = $RightUpperArm
 @onready var right_forearm: MeshInstance3D = $RightForearm
-
-var status := "Off"
-
 
 func _ready() -> void:
 	set_enabled(false)
@@ -26,7 +22,6 @@ func set_enabled(enabled: bool) -> void:
 		_update_body()
 	else:
 		_hide_meshes()
-		status = "Off"
 
 
 func _process(_delta: float) -> void:
@@ -35,13 +30,8 @@ func _process(_delta: float) -> void:
 
 func _update_body() -> void:
 	var tracker := XRServer.get_tracker(TRACKER_NAME) as XRBodyTracker
-	if not tracker:
+	if not tracker or not tracker.has_tracking_data or not (tracker.body_flags & XRBodyTracker.BODY_FLAG_UPPER_BODY_SUPPORTED):
 		_hide_meshes()
-		status = "Waiting for body tracker or permission" if Engine.has_singleton(BODY_EXTENSION) else "Body tracking unavailable"
-		return
-	if not tracker.has_tracking_data or not (tracker.body_flags & XRBodyTracker.BODY_FLAG_UPPER_BODY_SUPPORTED):
-		_hide_meshes()
-		status = "Waiting for upper-body pose"
 		return
 
 	# The vendor joint positions are in OpenXR play space. This mask is under
@@ -62,9 +52,6 @@ func _update_body() -> void:
 	_set_arm(left_forearm, left_elbow, left_wrist, 0.033 * scale_in_world)
 	_set_arm(right_forearm, right_elbow, right_wrist, 0.033 * scale_in_world)
 	_set_torso(hips, chest, left_shoulder, right_shoulder, scale_in_world)
-	var visible_parts := int(torso.visible) + int(left_upper_arm.visible) + int(left_forearm.visible)
-	visible_parts += int(right_upper_arm.visible) + int(right_forearm.visible)
-	status = "%d/5 body regions" % visible_parts
 
 
 func _joint_position(tracker: XRBodyTracker, joint: XRBodyTracker.Joint, reference_frame: Transform3D, scale_in_world: float) -> Vector3:

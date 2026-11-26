@@ -4,7 +4,6 @@ const SCENES := [
 	"res://scenes/Main.tscn",
 	"res://scenes/players/XRPlayer.tscn",
 	"res://scenes/players/DesktopPlayer.tscn",
-	"res://scenes/xr/EnvironmentDepthDebugger.tscn",
 	"res://scenes/xr/HandMeshPassthrough.tscn",
 	"res://scenes/xr/UpperBodyMask.tscn",
 	"res://scenes/room/VirtualRoom.tscn",
@@ -46,26 +45,15 @@ func _run() -> void:
 	_check(main.get_node_or_null("XRPlayer") != null, "Main is missing XRPlayer")
 	_check(main.get_node_or_null("DesktopPlayer") != null, "Main is missing DesktopPlayer")
 	_check(main.get_node_or_null("RoomLighting") != null, "Main is missing RoomLighting")
-	_check(main.get_node_or_null("EnvironmentDepthDebugger") != null, "Main is missing EnvironmentDepthDebugger")
 	_check(main.get_node("XRPlayer").visible == false, "XRPlayer should be disabled in headless fallback")
 	_check(main.get_node("DesktopPlayer").visible == true, "DesktopPlayer should be active in headless fallback")
 	var xr_runtime := main.get_node("XRRuntime") as XRRuntime
-	var depth_debugger := main.get_node("EnvironmentDepthDebugger") as EnvironmentDepthDebugger
-	_check(depth_debugger.mode == 0, "Depth debugger must start in Normal VR mode")
-	_check(not depth_debugger.overlay.visible and not depth_debugger.cutout.visible, "Depth passes must start disabled")
-	_check(xr_runtime.get_environment_depth_status() == "Desktop / unavailable", "Desktop depth status must be capability-gated")
-	depth_debugger.set_mode(4)
-	_check(depth_debugger.cutout.visible and not depth_debugger.overlay.visible, "PTE mode must use only the cutout pass")
-	depth_debugger.set_mode(5)
-	_check(not depth_debugger.cutout.visible and not depth_debugger.overlay.visible, "Hand mesh mode must disable the depth passes")
-	_check(not depth_debugger.hand_mesh.visible, "Desktop mode must keep the passthrough hand meshes disabled")
-	depth_debugger.set_mode(6)
-	_check(depth_debugger.mode == 6 and not depth_debugger.overlay.visible and not depth_debugger.cutout.visible,
-		"Upper-body mode must disable the depth passes")
-	_check(not depth_debugger.hand_mesh.upper_body.visible, "Desktop mode must keep the upper-body mask disabled")
+	_check(not root.use_xr, "Desktop fallback should not render through OpenXR")
+	_check(not xr_runtime.mesh_passthrough.visible and not xr_runtime.mesh_passthrough.is_processing(),
+		"Desktop fallback must keep mesh passthrough disabled")
+	_check(not xr_runtime.mesh_passthrough.upper_body.visible and not xr_runtime.mesh_passthrough.upper_body.is_processing(),
+		"Desktop fallback must keep upper-body tracking disabled")
 	_test_upper_body_mask()
-	depth_debugger.set_mode(0)
-	_check(not xr_runtime.set_passthrough_enabled(true), "Desktop must reject the XR passthrough toggle")
 	_check(main.get_node("VirtualRoom/RoomShell").visible and not root.transparent_bg, "Desktop must retain the opaque room")
 
 	var floor_mesh := main.get_node("VirtualRoom/RoomShell/Floor/Mesh") as MeshInstance3D
