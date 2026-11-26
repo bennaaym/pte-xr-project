@@ -4,6 +4,8 @@ const SCENES := [
 	"res://scenes/Main.tscn",
 	"res://scenes/players/XRPlayer.tscn",
 	"res://scenes/players/DesktopPlayer.tscn",
+	"res://scenes/xr/HandMeshPassthrough.tscn",
+	"res://scenes/xr/UpperBodyMask.tscn",
 	"res://scenes/room/VirtualRoom.tscn",
 	"res://scenes/room/components/RoomShell.tscn",
 	"res://scenes/room/components/Table.tscn",
@@ -46,7 +48,12 @@ func _run() -> void:
 	_check(main.get_node("XRPlayer").visible == false, "XRPlayer should be disabled in headless fallback")
 	_check(main.get_node("DesktopPlayer").visible == true, "DesktopPlayer should be active in headless fallback")
 	var xr_runtime := main.get_node("XRRuntime") as XRRuntime
-	_check(not xr_runtime.set_passthrough_enabled(true), "Desktop must reject the XR passthrough toggle")
+	_check(not root.use_xr, "Desktop fallback should not render through OpenXR")
+	_check(not xr_runtime.mesh_passthrough.visible and not xr_runtime.mesh_passthrough.is_processing(),
+		"Desktop fallback must keep mesh passthrough disabled")
+	_check(not xr_runtime.mesh_passthrough.upper_body.visible and not xr_runtime.mesh_passthrough.upper_body.is_processing(),
+		"Desktop fallback must keep upper-body tracking disabled")
+	_test_upper_body_mask()
 	_check(main.get_node("VirtualRoom/RoomShell").visible and not root.transparent_bg, "Desktop must retain the opaque room")
 
 	var floor_mesh := main.get_node("VirtualRoom/RoomShell/Floor/Mesh") as MeshInstance3D
@@ -164,4 +171,33 @@ func _run() -> void:
 func _check(condition: bool, message: String) -> void:
 	if not condition:
 		_failures.append(message)
+
+
+func _test_upper_body_mask() -> void:
+	var body := XRBodyTracker.new()
+	body.name = UpperBodyMask.TRACKER_NAME
+	body.body_flags = XRBodyTracker.BODY_FLAG_UPPER_BODY_SUPPORTED
+	body.has_tracking_data = true
+	var joints := {
+		XRBodyTracker.JOINT_HIPS: Vector3(0.0, 1.0, 0.0),
+		XRBodyTracker.JOINT_UPPER_CHEST: Vector3(0.0, 1.45, 0.0),
+		XRBodyTracker.JOINT_LEFT_UPPER_ARM: Vector3(-0.2, 1.45, 0.0),
+		XRBodyTracker.JOINT_LEFT_LOWER_ARM: Vector3(-0.45, 1.35, 0.0),
+		XRBodyTracker.JOINT_LEFT_WRIST: Vector3(-0.65, 1.3, 0.0),
+		XRBodyTracker.JOINT_RIGHT_UPPER_ARM: Vector3(0.2, 1.45, 0.0),
+	}
+	for joint: XRBodyTracker.Joint in joints:
+		body.set_joint_flags(joint, XRBodyTracker.JOINT_FLAG_POSITION_VALID)
+		body.set_joint_transform(joint, Transform3D(Basis.IDENTITY, joints[joint]))
+	XRServer.add_tracker(body)
+	var mask := preload("res://scenes/xr/UpperBodyMask.tscn").instantiate() as UpperBodyMask
+	root.add_child(mask)
+	mask.set_enabled(true)
+	_check(mask.torso.visible and mask.left_forearm.visible, "Valid body joints must show the torso and forearm masks")
+	_check(not mask.right_forearm.visible, "Missing joint data must hide that arm segment")
+	body.has_tracking_data = false
+	mask._process(0.0)
+	_check(not mask.torso.visible and not mask.left_forearm.visible, "Lost body tracking must close the mask")
+	mask.free()
+	XRServer.remove_tracker(body)
 

@@ -39,5 +39,3 @@ script = ExtResource("2_xr")
 xr_player_path = NodePath("../XRPlayer")
 desktop_player_path = NodePath("../DesktopPlayer")
 world_environment_path = NodePath("../WorldEnvironment")
-passthrough_hidden_paths = [NodePath("../VirtualRoom/RoomShell"), NodePath("../VirtualRoom/Door"), NodePath("../VirtualRoom/Rug"), NodePath("../VirtualRoom/RugBinding")]
-request_environment_depth = false

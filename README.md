@@ -26,10 +26,9 @@ Import `project.godot` and press **F5**. Godot uses desktop mode when OpenXR is 
 
 Use the left thumbstick to walk. Hold the controller grip or pinch to pick up props. Touch the board with a tool to write or erase, and release it near the tray to return it. Aim and pull the trigger or pinch near a wall switch to change the lighting.
 
-Press **A on the right Touch controller** to switch between the virtual room and in-app passthrough. Passthrough hides the room shell and leaves the virtual furniture and props visible. Press **A** again to restore the room.
+Upper-body mesh passthrough starts automatically on supported headsets. Grant body tracking permission if prompted and put down the controllers for bare-hand tracking. Live passthrough appears inside the tracked hand, arm, and torso masks, and the rest of the room stays virtual.
 
 ## Progress
 
-- **Implemented:** Furnished room, desktop fallback, XR input, prop pickup and drop, whiteboard, and three exclusive lighting switches. Desktop smoke tests passed. The Quest export preset is configured.
-- **Left to verify:** Test the in-app passthrough toggle and optional environment-depth occlusion on the headset. Depth can be enabled on the `XRRuntime` node in `scenes/Main.tscn`.
-- **Research work remaining:** Body cutout and color correction. RGB frame access requires a separate Android Camera2 integration. [XR capability notes](docs/XR_CAPABILITIES.md)
+- The furnished room supports desktop and XR input, prop pickup and drop, a whiteboard, and three lighting presets.
+- Upper-body mesh passthrough uses the Quest compositor, skinned hand meshes, and body-tracked arm and torso geometry. [XR capability notes](docs/XR_CAPABILITIES.md)

@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://cdxib74an8m4l" path="res://scripts/players/xr_player.gd" id="1_player"]
 [ext_resource type="Script" uid="uid://gaemp2lp3h7c" path="res://scripts/interaction/grab_slot.gd" id="2_grab"]
+[ext_resource type="PackedScene" path="res://scenes/xr/HandMeshPassthrough.tscn" id="4_hand_mesh"]
 
 [sub_resource type="CapsuleShape3D" id="Shape_player"]
 radius = 0.26
@@ -35,7 +36,7 @@ shape = SubResource("Shape_player")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.009310365, 0, -0.0050861835)
 far = 100.0
 
-[node name="EnvironmentDepth" type="OpenXRMetaEnvironmentDepth" parent="XROrigin3D/XRCamera3D" unique_id=1047864751]
+[node name="HandMeshPassthrough" parent="XROrigin3D" instance=ExtResource("4_hand_mesh")]
 
 [node name="LeftHandTracker" type="XRNode3D" parent="XROrigin3D" unique_id=1068688297]
 tracker = &"/user/hand_tracker/left"
