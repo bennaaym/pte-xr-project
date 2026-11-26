@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" path="res://scenes/players/XRPlayer.tscn" id="4_xr_player"]
 [ext_resource type="PackedScene" path="res://scenes/players/DesktopPlayer.tscn" id="5_desktop"]
 [ext_resource type="PackedScene" path="res://scenes/lighting/RoomLighting.tscn" id="6_lighting"]
+[ext_resource type="Script" path="res://scripts/xr/environment_depth_debugger.gd" id="8_depth_debug_script"]
 
 [sub_resource type="Environment" id="Environment_room"]
 background_mode = 1
@@ -40,4 +41,13 @@ xr_player_path = NodePath("../XRPlayer")
 desktop_player_path = NodePath("../DesktopPlayer")
 world_environment_path = NodePath("../WorldEnvironment")
 passthrough_hidden_paths = [NodePath("../VirtualRoom/RoomShell"), NodePath("../VirtualRoom/Door"), NodePath("../VirtualRoom/Rug"), NodePath("../VirtualRoom/RugBinding")]
-request_environment_depth = false
+request_environment_depth = true
+
+[node name="EnvironmentDepthDebugger" type="Node" parent="."]
+script = ExtResource("8_depth_debug_script")
+runtime_path = NodePath("../XRRuntime")
+overlay_path = NodePath("../XRPlayer/XROrigin3D/XRCamera3D/EnvironmentDepthVisuals/EnvironmentDepthOverlay")
+cutout_path = NodePath("../XRPlayer/XROrigin3D/XRCamera3D/EnvironmentDepthVisuals/EnvironmentDepthCutout")
+panel_path = NodePath("../XRPlayer/XROrigin3D/XRCamera3D/EnvironmentDepthVisuals/DebugPanel")
+right_controller_path = NodePath("../XRPlayer/XROrigin3D/RightController")
+hand_mesh_path = NodePath("../XRPlayer/XROrigin3D/HandMeshPassthrough")

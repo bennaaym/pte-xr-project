@@ -26,6 +26,7 @@ var _spawn_aligned := false
 var _xr_started_at_ms: int
 var _next_pose_log_ms: int
 var _passthrough_enabled := false
+var _environment_depth_debug_active := false
 var _passthrough_start_deadline_ms := 0
 var _passthrough_hidden: Array[Node3D] = []
 var _vr_background_mode: Environment.BGMode
@@ -136,12 +137,13 @@ func _activate_desktop() -> void:
 	xr_mode_changed.emit(false)
 
 
-func _on_right_controller_button_pressed(action_name: String) -> void:
-	if action_name == "ax_button":
-		set_passthrough_enabled(not _passthrough_enabled)
+func _on_right_controller_button_pressed(_action_name: String) -> void:
+	# EnvironmentDepthDebugger owns A/B while it is installed. Keep this
+	# connection for backwards-compatible scenes without the debugger.
+	pass
 
 
-func set_passthrough_enabled(enabled: bool) -> bool:
+func set_passthrough_enabled(enabled: bool, keep_room_visible := false) -> bool:
 	if not _xr_active or not allow_passthrough:
 		return false
 	if _passthrough_enabled == enabled:
@@ -184,11 +186,12 @@ func set_passthrough_enabled(enabled: bool) -> bool:
 	environment.background_color = Color(0.0, 0.0, 0.0, 0.0)
 	openxr_interface.environment_blend_mode = XRInterface.XR_ENV_BLEND_MODE_ALPHA_BLEND
 	# Opaque room surfaces would cover the compositor's camera image.
-	for path in passthrough_hidden_paths:
-		var node := get_node_or_null(path) as Node3D
-		if node and node.visible:
-			node.hide()
-			_passthrough_hidden.append(node)
+	if not keep_room_visible:
+		for path in passthrough_hidden_paths:
+			var node := get_node_or_null(path) as Node3D
+			if node and node.visible:
+				node.hide()
+				_passthrough_hidden.append(node)
 	_passthrough_enabled = true
 	_passthrough_start_deadline_ms = Time.get_ticks_msec() + PASSTHROUGH_START_TIMEOUT_MS
 	_start_environment_depth()
@@ -211,7 +214,7 @@ func _on_session_stopping() -> void:
 
 
 func _start_environment_depth() -> void:
-	if not request_environment_depth or not _passthrough_enabled:
+	if not request_environment_depth or not _environment_depth_debug_active:
 		return
 
 	if not Engine.has_singleton("OpenXRMetaEnvironmentDepthExtension"):
@@ -226,6 +229,37 @@ func _start_environment_depth() -> void:
 	if not _depth_extension.call("is_environment_depth_started"):
 		_depth_extension.call("start_environment_depth")
 		print("[XR] Meta environment depth start requested")
+
+
+func set_debug_passthrough(depth_enabled: bool, hand_mesh_enabled: bool) -> void:
+	_environment_depth_debug_active = depth_enabled
+	if not _xr_active:
+		return
+	if not depth_enabled:
+		_stop_environment_depth()
+	set_passthrough_enabled(depth_enabled or hand_mesh_enabled, true)
+	if depth_enabled:
+		_start_environment_depth()
+
+
+func is_passthrough_requested() -> bool:
+	return _passthrough_enabled
+
+
+func get_environment_depth_status() -> String:
+	if not _xr_active:
+		return "Desktop / unavailable"
+	if not Engine.has_singleton("OpenXRMetaEnvironmentDepthExtension"):
+		return "Plugin singleton missing"
+	if not _depth_extension:
+		_depth_extension = Engine.get_singleton("OpenXRMetaEnvironmentDepthExtension")
+	if not _depth_extension.call("is_environment_depth_supported"):
+		return "Unsupported by runtime"
+	if _depth_extension.call("is_environment_depth_started"):
+		# The shader checks frame availability on the GPU. Godot's global
+		# shader parameter getter is editor-only.
+		return "Provider started"
+	return "Available / stopped"
 
 
 func _stop_environment_depth() -> void:

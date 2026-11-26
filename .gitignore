@@ -15,6 +15,7 @@
 # Source research files are supplied locally; keep only project-authored docs.
 /docs/*
 !/docs/XR_CAPABILITIES.md
+!/docs/PTE_01_ENVIRONMENT_DEPTH_DEBUGGER.md
 
 # IDE and OS files
 .idea/
@@ -24,3 +25,6 @@ Thumbs.db
 
 
 .bin/
+
+
+quest-screenshots/
