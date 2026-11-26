@@ -26,11 +26,11 @@ Import `project.godot` and press **F5**. Godot uses desktop mode when OpenXR is 
 
 Use the left thumbstick to walk. Hold the controller grip or pinch to pick up props. Touch the board with a tool to write or erase, and release it near the tray to return it. Aim and pull the trigger or pinch near a wall switch to change the lighting.
 
-Press **A on the right Touch controller** to cycle through normal VR, depth grayscale, binary mask, green overlay, depth cutout, and hand mesh passthrough. In the depth modes, the right thumbstick adjusts maximum distance and depth bias. Press **B** to reset the parameters. In **Mode 5**, put down the controllers so the Quest can track your bare hands. The panel shows tracking or depth status and FPS. Desktop controls are **M/0–5**, arrows, **F**, **R**, and **P**. See the [PTE-01 implementation and headset checklist](docs/PTE_01_ENVIRONMENT_DEPTH_DEBUGGER.md).
+Press **A on the right Touch controller** to cycle through normal VR, depth grayscale, binary mask, green overlay, depth cutout, hand mesh passthrough (Mode 5), and upper-body mesh passthrough (Mode 6). In the depth modes, the right thumbstick adjusts maximum distance and depth bias. Press **B** to reset the parameters. In mesh modes, put down the controllers so the Quest can track your bare hands. The panel shows tracking or depth status and FPS. Desktop controls are **M/0–6**, arrows, **F**, **R**, and **P**. See the [PTE-01 implementation and headset checklist](docs/PTE_01_ENVIRONMENT_DEPTH_DEBUGGER.md).
 
 ## Progress
 
 - **Implemented:** Furnished room, desktop fallback, XR input, prop pickup and drop, whiteboard, and three exclusive lighting switches. Desktop smoke tests passed. The Quest export preset is configured.
-- **Implemented:** Environment depth, stereo reprojection, configurable depth selection, tracked hand mesh masking, and floating XR controls.
+- **Implemented:** Environment depth, configurable depth selection, tracked hand and upper-body mesh masking, and floating XR controls.
 - **Left to verify:** Complete the documented Quest 3 stereo, alpha-cutout, performance, and interaction checklist. Headless validation cannot verify headset behavior.
 - **Research work remaining:** Hand proxies, RGB segmentation, color correction, and advanced interaction. RGB frame access requires a separate Android Camera2 integration. [XR capability notes](docs/XR_CAPABILITIES.md)

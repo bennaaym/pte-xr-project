@@ -21,7 +21,7 @@ Official reference: [Meta Environment Depth](https://godotvr.github.io/godot_ope
 
 ## Modes and controls
 
-The panel starts in mode 0. Modes 1–4 request environment depth and reconstruction passthrough. Mode 5 uses reconstruction passthrough with a skinned hand mask.
+The panel starts in mode 0. Modes 1–4 request environment depth and reconstruction passthrough. Modes 5–6 use reconstruction passthrough with tracked mesh masks.
 
 | Mode | Result |
 | --- | --- |
@@ -31,12 +31,13 @@ The panel starts in mode 0. Modes 1–4 request environment depth and reconstruc
 | 3 | Bright-green selected pixels over the preserved room |
 | 4 | PTE cutout revealing compositor passthrough |
 | 5 | Passthrough through tracked hand meshes |
+| 6 | Passthrough through tracked hand meshes, arm capsules, and a torso mesh |
 
 Mask, overlay, and PTE compile the same `select_virtual_pixel()` function from `materials/pte_depth_selection.gdshaderinc`. The built-in `OpenXRMetaEnvironmentDepth` node remains present for future experiments but is hidden, so it cannot populate Godot's depth buffer and reject fragments ahead of the debug passes.
 
 Controls:
 
-- Right Touch **A**, or keyboard **M**: next mode. Keyboard **0–5** selects directly.
+- Right Touch **A**, or keyboard **M**: next mode. Keyboard **0–6** selects directly.
 - Right thumbstick up/down, or arrow up/down: maximum cutout distance.
 - Right thumbstick left/right, or arrow left/right: depth bias.
 - Right Touch **B**, or **R**: reset distance, bias, and filtering.
@@ -52,7 +53,9 @@ Mode 5 uses the vendor's `OpenXRFbHandTrackingMesh` and Godot's `XRHandModifier3
 
 The installed Vendors 5.1.0 source passes an index count to `xrCreateTriangleMeshFB` as the triangle count. Mode 5 uses the skinned meshes in Godot's renderer to avoid that native geometry submission. [Vendor source](https://github.com/GodotVR/godot_openxr_vendors/blob/5.1.0-stable/plugin/src/main/cpp/extensions/openxr_fb_passthrough_extension.cpp#L443-L460) · [OpenXR triangle mesh specification](https://registry.khronos.org/OpenXR/specs/1.1/man/html/XrTriangleMeshCreateInfoFB.html)
 
-On Quest, select Mode 5, put down both controllers, and wait for the panel to report tracked hands. Move each hand separately, then take a slow step while keeping your hands in view. Check that the openings follow the hands in both eyes, that the room stays opaque outside them, and that openings disappear when tracking is lost. Pick up the right controller and press A to return to Mode 0. The mesh path still requires this headset test.
+On Quest, select Mode 5, put down both controllers, and wait for the panel to report tracked hands. Move each hand separately, then take a slow step while keeping your hands in view. Check that the openings follow the hands in both eyes, that the room stays opaque outside them, and that openings disappear when tracking is lost.
+
+Mode 6 adds conservative arm capsules and an ellipsoid for the torso. The proxies use Meta's `/user/body_tracker` joint positions and the same passthrough material as the hands. Grant body tracking permission if prompted. Test each arm and look down at your shirt. Verify that the fit leaves the room opaque outside the body, especially at the shoulders, elbows, and wrists. The panel reports which parts have valid tracking data. Pick up the right controller and press A from Mode 6 to return to Mode 0.
 
 ## Validation performed
 
@@ -80,4 +83,4 @@ These checks remain manual and must not be marked verified until run on a Quest 
 - The depth sensor is lower resolution and lower frequency than display rendering. Edge stair-stepping, temporal lag, and reprojection artifacts are expected.
 - Reprojected mode 1 samples a distant point on each eye ray independently of virtual geometry. Modes 2–4 project the virtual fragment, so parallax can still shift near depth discontinuities.
 - PTE uses a late subtractive full-screen pass to clear selected projection-layer color/alpha. Its compositor result must be confirmed on Quest; renderer or runtime alpha behavior cannot be proven by a headless test.
-- The hand mesh experiment covers tracked hands. Body tracking, RGB segmentation, and color correction remain outside the experiment.
+- The upper-body proxies approximate physical contours. Fit may vary with body shape, posture, or clothing. Legs, RGB segmentation, and color correction remain outside this experiment.

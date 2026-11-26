@@ -2,6 +2,7 @@ class_name HandMeshPassthrough
 extends Node3D
 
 @onready var _hands: Array[XRNode3D] = [$LeftHand, $RightHand]
+@onready var upper_body: UpperBodyMask = $UpperBodyMask
 var _tracked_mesh_count := 0
 var _available_mesh_count := 0
 
@@ -10,7 +11,8 @@ func _ready() -> void:
 	set_enabled(false)
 
 
-func set_enabled(enabled: bool) -> void:
+func set_enabled(enabled: bool, include_upper_body := false) -> void:
+	upper_body.set_enabled(enabled and include_upper_body)
 	if visible == enabled and is_processing() == enabled:
 		return
 	visible = enabled

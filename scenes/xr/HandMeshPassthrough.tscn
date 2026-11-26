@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/xr/hand_mesh_passthrough.gd" id="1_hands"]
 [ext_resource type="Shader" path="res://materials/pte_hand_mesh_cutout.gdshader" id="2_cutout"]
 [ext_resource type="Shader" path="res://materials/pte_opaque_backdrop.gdshader" id="3_backdrop"]
+[ext_resource type="PackedScene" path="res://scenes/xr/UpperBodyMask.tscn" id="4_body"]
 
 [sub_resource type="ShaderMaterial" id="Material_hand"]
 render_priority = 126
@@ -44,3 +45,5 @@ material = SubResource("Material_hand")
 
 [node name="HandModifier" type="XRHandModifier3D" parent="RightHand/HandMesh"]
 hand_tracker = &"/user/hand_tracker/right"
+
+[node name="UpperBodyMask" parent="." instance=ExtResource("4_body")]

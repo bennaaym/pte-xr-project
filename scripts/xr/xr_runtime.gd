@@ -231,13 +231,13 @@ func _start_environment_depth() -> void:
 		print("[XR] Meta environment depth start requested")
 
 
-func set_debug_passthrough(depth_enabled: bool, hand_mesh_enabled: bool) -> void:
+func set_debug_passthrough(depth_enabled: bool, mesh_enabled: bool) -> void:
 	_environment_depth_debug_active = depth_enabled
 	if not _xr_active:
 		return
 	if not depth_enabled:
 		_stop_environment_depth()
-	set_passthrough_enabled(depth_enabled or hand_mesh_enabled, true)
+	set_passthrough_enabled(depth_enabled or mesh_enabled, true)
 	if depth_enabled:
 		_start_environment_depth()
 

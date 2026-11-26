@@ -1,8 +1,9 @@
 class_name EnvironmentDepthDebugger
 extends Node
 
-const MODE_NAMES := ["Normal VR", "Environment depth", "Binary mask", "Debug overlay", "PTE", "Hand mesh"]
+const MODE_NAMES := ["Normal VR", "Environment depth", "Binary mask", "Debug overlay", "PTE", "Hand mesh", "Upper body mesh"]
 const HAND_MESH_MODE := 5
+const UPPER_BODY_MODE := 6
 const FILTER_NAMES := ["Nearest", "Bilinear", "PCF 3x3"]
 const DEFAULT_MAXIMUM_DISTANCE := 0.75
 const DEFAULT_DEPTH_BIAS := 0.02
@@ -51,8 +52,8 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
-	if mode == HAND_MESH_MODE:
-		hand_mesh.set_enabled(runtime.is_passthrough_requested())
+	if mode >= HAND_MESH_MODE:
+		hand_mesh.set_enabled(runtime.is_passthrough_requested(), mode == UPPER_BODY_MODE)
 	elif mode > 0 and get_viewport().use_xr:
 		_update_play_space()
 	if mode > 0 and mode < HAND_MESH_MODE and right_controller.get_has_tracking_data():
@@ -76,7 +77,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	match event.physical_keycode:
 		KEY_M:
 			set_mode((mode + 1) % MODE_NAMES.size())
-		KEY_0, KEY_1, KEY_2, KEY_3, KEY_4, KEY_5:
+		KEY_0, KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6:
 			set_mode(event.physical_keycode - KEY_0)
 		KEY_UP:
 			maximum_distance = clampf(maximum_distance + 0.25, 0.25, 10.0)
@@ -123,11 +124,12 @@ func set_mode(value: int) -> void:
 	overlay.visible = mode > 0 and mode < 4
 	cutout.visible = mode == 4
 	var depth_enabled := mode > 0 and mode < HAND_MESH_MODE
-	if mode != HAND_MESH_MODE:
+	var mesh_enabled := mode >= HAND_MESH_MODE
+	if not mesh_enabled:
 		hand_mesh.set_enabled(false)
-	runtime.set_debug_passthrough(depth_enabled, mode == HAND_MESH_MODE)
-	if mode == HAND_MESH_MODE:
-		hand_mesh.set_enabled(runtime.is_passthrough_requested())
+	runtime.set_debug_passthrough(depth_enabled, mesh_enabled)
+	if mesh_enabled:
+		hand_mesh.set_enabled(runtime.is_passthrough_requested(), mode == UPPER_BODY_MODE)
 	if depth_enabled and get_viewport().use_xr:
 		_update_play_space()
 	_apply_settings()
@@ -174,14 +176,18 @@ func _update_panel() -> void:
 	var mode_label: String = MODE_NAMES[mode]
 	if mode == 1:
 		mode_label += " (sensor)" if _show_sensor_depth else " (reprojected)"
-	if mode == HAND_MESH_MODE:
+	if mode >= HAND_MESH_MODE:
+		var body_status := ""
+		if mode == UPPER_BODY_MODE:
+			body_status = "Body    %s\n" % hand_mesh.upper_body.status
 		panel_label.text = (
 			"PASSTHROUGH DEBUGGER\n"
-			+ "Mode  5  Hand mesh\n"
+			+ "Mode  %d  %s\n" % [mode, mode_label]
 			+ "Hands   %s\n" % hand_mesh.get_status()
+			+ body_status
 			+ "FPS     %d\n\n" % Engine.get_frames_per_second()
 			+ "Put controllers down to show hands\n"
-			+ "Pick up right controller and press A to exit"
+			+ "Pick up right controller and press A for next mode"
 		)
 		return
 	panel_label.text = (
@@ -192,7 +198,7 @@ func _update_panel() -> void:
 		+ "Filter  %s\n" % FILTER_NAMES[environment_filter]
 		+ "Depth   %s\n" % runtime.get_environment_depth_status()
 		+ "FPS     %d\n\n" % Engine.get_frames_per_second()
-		+ "Modes   [0] [1] [2] [3] [4] [5]\n"
+		+ "Modes   [0] [1] [2] [3] [4] [5] [6]\n"
 		+ "A / M: mode   [ RESET: B / R ]\n"
 		+ "Right stick / arrows: max + bias\n"
 		+ ("Stick click / T: switch depth view" if mode == 1 else "F: filter   P: panel")
