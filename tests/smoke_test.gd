@@ -16,7 +16,9 @@ const SCENES := [
 	"res://scenes/room/components/Book.tscn",
 	"res://scenes/room/components/Whiteboard.tscn",
 	"res://scenes/room/components/Door.tscn",
+	"res://scenes/room/components/PanelSwitch.tscn",
 	"res://scenes/room/components/LightingSwitch.tscn",
+	"res://scenes/room/components/CutoutModeSwitch.tscn",
 ]
 
 var _failures: Array[String] = []
@@ -157,10 +159,11 @@ func _run() -> void:
 	_check(cool.indicator.visible and not neutral.indicator.visible and not warm.indicator.visible, "Only Cool should be lit after pressing")
 	cool.press()
 	_check(cool.indicator.visible, "Pressing the active switch should leave it on")
+	_test_cutout_modes(main, grab, player)
 
 	main.free()
 	if _failures.is_empty():
-		print("[SmokeTest] PASS - scenes, desktop movement, grab physics, lighting, and whiteboard")
+		print("[SmokeTest] PASS - scenes, desktop movement, grab physics, lighting, whiteboard, and cutout modes")
 		quit(0)
 	else:
 		for failure in _failures:
@@ -171,6 +174,32 @@ func _run() -> void:
 func _check(condition: bool, message: String) -> void:
 	if not condition:
 		_failures.append(message)
+
+
+func _test_cutout_modes(main: Node, grab: GrabSlot, player: CharacterBody3D) -> void:
+	var passthrough := main.get_node("XRPlayer/XROrigin3D/HandMeshPassthrough") as HandMeshPassthrough
+	var panel := main.get_node("VirtualRoom/CutoutModeSwitches")
+	var hard := panel.get_node("Hard") as CutoutModeSwitch
+	var soft := panel.get_node("Soft") as CutoutModeSwitch
+	var dithered := panel.get_node("Dithered") as CutoutModeSwitch
+	_check(passthrough.cutout_mode == HandMeshPassthrough.CutoutMode.SOFT, "Soft cutout edges should be the default")
+	_check(soft.indicator.visible and not hard.indicator.visible and not dithered.indicator.visible, "Only Soft should start lit")
+	_check(is_zero_approx(passthrough.proxy_inflation), "Cutouts must not extend past the tracked proxies by default")
+	_check(not root.use_hdr_2d, "Soft edges must not raise buffer precision while passthrough is off")
+	var switch_front := hard.global_position + hard.global_basis.z * 0.8
+	_check(grab.press_switch_from_ray(switch_front, hard.global_position, [player.get_rid()]), "The Hard switch should respond to an aim ray")
+	_check(passthrough.cutout_mode == HandMeshPassthrough.CutoutMode.HARD, "Hard cutout mode did not apply")
+	_check(hard.indicator.visible and not soft.indicator.visible, "Only Hard should be lit after pressing")
+	_check(grab.press_switch_near(dithered.global_position + dithered.global_basis.z * 0.03), "The Dithered switch should respond to nearby XR input")
+	_check(passthrough.cutout_mode == HandMeshPassthrough.CutoutMode.DITHERED, "Dithered cutout mode did not apply")
+	soft.press()
+	passthrough.set_enabled(true)
+	_check(root.use_hdr_2d, "Soft edges need a high-precision alpha buffer while passthrough runs")
+	hard.press()
+	_check(not root.use_hdr_2d, "Leaving Soft mode should restore the buffer precision")
+	soft.press()
+	passthrough.set_enabled(false)
+	_check(not root.use_hdr_2d, "Disabling passthrough should restore the buffer precision")
 
 
 func _test_upper_body_mask() -> void:

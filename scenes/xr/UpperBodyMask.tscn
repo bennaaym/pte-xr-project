@@ -2,9 +2,15 @@
 
 [ext_resource type="Script" path="res://scripts/xr/upper_body_mask.gd" id="1_body"]
 [ext_resource type="Shader" path="res://materials/pte_hand_mesh_cutout.gdshader" id="2_cutout"]
+[ext_resource type="Shader" path="res://materials/pte_hand_mesh_cutout_rim.gdshader" id="5_rim"]
+
+[sub_resource type="ShaderMaterial" id="Material_body_rim"]
+render_priority = 127
+shader = ExtResource("5_rim")
 
 [sub_resource type="ShaderMaterial" id="Material_body"]
 render_priority = 126
+next_pass = SubResource("Material_body_rim")
 shader = ExtResource("2_cutout")
 
 [sub_resource type="CapsuleMesh" id="Mesh_arm"]
