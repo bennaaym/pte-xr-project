@@ -35,4 +35,4 @@ Press **Hard**, **Soft**, or **Dithered** on the *Cutout edge* panel to change h
 
 - The furnished room supports desktop and XR input, prop pickup and drop, a whiteboard, and three lighting presets.
 - Upper-body mesh passthrough uses the Quest compositor, skinned hand meshes, and body-tracked arm and torso geometry. [XR capability notes](docs/XR_CAPABILITIES.md)
-- The PTE cutout supports Hard, Soft, and Dithered edges, with optional Meta environment-depth refinement. These are validated on desktop only. They still need an on-headset test.
+- The PTE cutout supports Hard, Soft, and Dithered edges, with optional Meta environment-depth refinement. 
