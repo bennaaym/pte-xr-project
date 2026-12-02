@@ -38,8 +38,13 @@ enum LightingPreset {
 @onready var fireplace_light: OmniLight3D = $FireplaceLight
 @onready var world_environment: WorldEnvironment = get_node_or_null(world_environment_path)
 
+var _room_lights: Array[OmniLight3D] = []
+
 
 func _ready() -> void:
+	for child in get_children():
+		if child is OmniLight3D:
+			_room_lights.append(child)
 	apply_preset(preset)
 
 
@@ -79,6 +84,30 @@ func apply_preset(next_preset: LightingPreset) -> void:
 
 	print("[Lighting] Applied %s preset" % LightingPreset.keys()[preset])
 	preset_changed.emit(preset)
+
+
+func sample_light_color(point: Vector3) -> Color:
+	# Approximate diffuse room color at a world-space point. Use a minimum
+	# ambient weight so distant/dim sources don't impose a saturated tint.
+	var ambient := world_environment.environment if world_environment else null
+	var weight := maxf(0.35, ambient.ambient_light_energy) if ambient else 0.35
+	var total := Vector3.ONE * weight
+	if ambient:
+		var color := ambient.ambient_light_color
+		total = Vector3(color.r, color.g, color.b) * weight
+	for light in _room_lights:
+		if not is_instance_valid(light) or not light.is_visible_in_tree() or light.light_energy <= 0.0:
+			continue
+		var distance := point.distance_to(light.global_position)
+		if distance >= light.omni_range:
+			continue
+		var range_fade := 1.0 - smoothstep(light.omni_range * 0.5, light.omni_range, distance)
+		var contribution := light.light_energy * range_fade / (0.25 + distance * distance)
+		var color := light.light_color
+		total += Vector3(color.r, color.g, color.b) * contribution
+		weight += contribution
+	total /= weight
+	return Color(total.x, total.y, total.z, 1.0)
 
 
 func get_lighting_parameters() -> Dictionary:

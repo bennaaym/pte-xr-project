@@ -11,6 +11,7 @@ const PASSTHROUGH_START_TIMEOUT_MS := 1500
 @onready var xr_origin: XROrigin3D = xr_player.get_node("XROrigin3D")
 @onready var xr_camera: XRCamera3D = xr_origin.get_node("XRCamera3D")
 @onready var mesh_passthrough: HandMeshPassthrough = xr_origin.get_node("HandMeshPassthrough")
+@onready var passthrough_color: PassthroughColorController = get_node("../PassthroughColor")
 @onready var desktop_player: CharacterBody3D = get_node(desktop_player_path)
 @onready var world_environment: WorldEnvironment = get_node(world_environment_path)
 
@@ -50,6 +51,7 @@ func _process(_delta: float) -> void:
 	if _passthrough_start_deadline_ms > 0:
 		if _passthrough.call("is_passthrough_started"):
 			_passthrough_start_deadline_ms = 0
+			passthrough_color.begin_session(_passthrough, xr_origin, xr_camera)
 		elif Time.get_ticks_msec() >= _passthrough_start_deadline_ms:
 			push_warning("[XR] Mesh passthrough failed to start. Restoring opaque VR.")
 			_disable_mesh_passthrough()
@@ -117,6 +119,8 @@ func _enable_mesh_passthrough() -> void:
 
 
 func _disable_mesh_passthrough() -> void:
+	# Release the color LUTs while the OpenXR session is still alive.
+	passthrough_color.end_session()
 	if not _passthrough:
 		return
 	_openxr.environment_blend_mode = XRInterface.XR_ENV_BLEND_MODE_OPAQUE

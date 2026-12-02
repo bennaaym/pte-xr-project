@@ -7,6 +7,8 @@
 [ext_resource type="PackedScene" path="res://scenes/players/DesktopPlayer.tscn" id="5_desktop"]
 [ext_resource type="PackedScene" path="res://scenes/lighting/RoomLighting.tscn" id="6_lighting"]
 
+[ext_resource type="Script" path="res://scripts/xr/passthrough_color_controller.gd" id="7_color"]
+
 [sub_resource type="Environment" id="Environment_room"]
 background_mode = 1
 background_color = Color(0.07, 0.055, 0.045, 1)
@@ -33,6 +35,9 @@ visible = false
 
 [node name="DesktopPlayer" parent="." unique_id=1206626981 instance=ExtResource("5_desktop")]
 position = Vector3(0.05, 0.86, 2.78)
+
+[node name="PassthroughColor" type="Node" parent="."]
+script = ExtResource("7_color")
 
 [node name="XRRuntime" type="Node" parent="." unique_id=311584890]
 script = ExtResource("2_xr")
