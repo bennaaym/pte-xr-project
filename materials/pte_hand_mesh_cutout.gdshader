@@ -15,9 +15,7 @@ void fragment() {
 		// Partial pixels belong to the rim pass. Discarding keeps the stencil open.
 		discard;
 	}
-	// blend_sub writes rgb = room - ALBEDO * ALPHA and alpha = 1 - ALPHA * ALPHA.
-	// With ALPHA = sqrt(coverage) the layer keeps 1 - coverage of the room.
-	float strength = sqrt(coverage);
-	ALPHA = strength;
-	ALBEDO = PTE_PREMULTIPLIED_OUTPUT ? textureLod(room_color, SCREEN_UV, 0.0).rgb * strength : vec3(0.0);
+	// This pass only handles full coverage, which subtracts all room alpha.
+	ALPHA = 1.0;
+	ALBEDO = PTE_PREMULTIPLIED_OUTPUT ? textureLod(room_color, SCREEN_UV, 0.0).rgb : vec3(0.0);
 }

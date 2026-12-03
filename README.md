@@ -35,4 +35,39 @@ Press **Hard**, **Soft**, or **Dithered** on the *Cutout edge* panel to change h
 
 - The furnished room supports desktop and XR input, prop pickup and drop, a whiteboard, and three lighting presets.
 - Upper-body mesh passthrough uses the Quest compositor, skinned hand meshes, and body-tracked arm and torso geometry. [XR capability notes](docs/XR_CAPABILITIES.md)
+
+## Passthrough color matching
+
+The existing Neutral / Warm / Cool switches also drive the Quest's real-body passthrough color. The tint adapts to the virtual lights around the hands, including the fireplace and reading lamp in the default neutral room. Neutral is nearly natural away from colored light; Warm stays amber and Cool stays blue. See [Adaptive Hand Lighting](README_HAND_LIGHTING.md) for the implementation and evaluation details.
+
+Select **Main -> PassthroughColor** in the editor to adjust **Tint Strength** (default 0.65), **Local Influence** (0.65), **Transition Seconds** (0.35), or turn **Enabled** off for a comparison. Redeploy after editing; changes in the editor do not change an already-installed app.
+
+The Quest compositor blends the camera image with one of two cached RGB lookup tables. The current cutout geometry still determines where passthrough is visible. The color adjustment is shared by the visible camera pixels; it does not recolor the virtual room. Unsupported runtimes retain normal passthrough.
+
+### Local checks
+
+Use your Godot executable (on this Mac: `/Applications/Godot.app/Contents/MacOS/Godot`):
+
+```sh
+godot --headless --xr-mode off --editor --path . --quit
+godot --headless --xr-mode off --path . --script res://tests/passthrough_color_test.gd
+godot --headless --xr-mode off --path . --script res://tests/smoke_test.gd
+godot --headless --xr-mode off --path . --quit-after 120
+```
+
+The color tests use simulated hand positions and a fake compositor to verify color mapping, all three switches, movement between lights, tracking fallback, and session cleanup. They do not prove on-device rendering. In the Quest, try Neutral -> Warm -> Cool -> Neutral while looking at your hands and holding a book. In Neutral, compare your hands near the fireplace, reading lamp, and door. Look for `[PTE Color] Adaptive passthrough lighting ready.` in the output; an unsupported-LUT warning means the headset remains untinted.
+
+### Run on Quest 3 from Godot
+
+1. Open **Pass-Through Embodiment** in Godot. If prompted about external changes to `Main.tscn`, reload the saved scene. The **PassthroughColor** node under **Main** identifies the updated scene.
+2. Connect the Quest 3 with a USB data cable. Keep Developer Mode enabled, unlock the headset, and accept the USB debugging prompt if it appears.
+3. In **Project -> Export**, confirm that **Meta Quest 3** is marked **Runnable**. Keep Gradle Build, the Meta plugin, and arm64 enabled. The Android SDK, export templates, and project build template are already set up in the checkout used to build the APK.
+4. Click the **Remote Deploy** button near the top-right Play controls and select the Quest 3. Godot builds, installs, and launches the app. If the Quest is missing from the list, check the cable and the USB debugging prompt. No Terminal command is needed.
+5. In the headset, try the **Neutral -> Warm -> Cool -> Neutral** wall switches. To open the app again later, go to **Library -> Unknown Sources -> PTE XR Research**.
+
+The regular **Play** button runs the desktop preview on the Mac. Use **Remote Deploy** to see live headset passthrough. To save an APK without deploying, use **Project -> Export -> Meta Quest 3 -> Export Project** with debug export enabled.
+
+API references checked against the installed 5.1.0 binaries and matching upstream source:
+- https://godotvr.github.io/godot_openxr_vendors/api/class_openxrfbpassthroughextension.html
+- https://github.com/GodotVR/godot_openxr_vendors/blob/5.1.0-stable/plugin/src/main/cpp/classes/openxr_meta_passthrough_color_lut.cpp
 - The PTE cutout supports Hard, Soft, and Dithered edges, with optional Meta environment-depth refinement. 

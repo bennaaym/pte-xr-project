@@ -25,9 +25,6 @@ var environment_depth_active := false: set = set_environment_depth_active
 
 @onready var _hands: Array[XRNode3D] = [$LeftHand, $RightHand]
 @onready var upper_body: UpperBodyMask = $UpperBodyMask
-var _enabled := false
-var _hdr_overridden := false
-var _hdr_restore := false
 
 
 func _ready() -> void:
@@ -37,8 +34,6 @@ func _ready() -> void:
 
 func set_enabled(enabled: bool) -> void:
 	upper_body.set_enabled(enabled)
-	_enabled = enabled
-	_update_buffer_precision()
 	if visible == enabled and is_processing() == enabled:
 		return
 	visible = enabled
@@ -78,23 +73,6 @@ func _apply_cutout_settings() -> void:
 	RenderingServer.global_shader_parameter_set(&"PTE_PROXY_INFLATION", proxy_inflation)
 	RenderingServer.global_shader_parameter_set(&"PTE_USE_ENVIRONMENT_DEPTH", environment_depth_active)
 	RenderingServer.global_shader_parameter_set(&"PTE_PREMULTIPLIED_OUTPUT", premultiplied_output)
-	_update_buffer_precision()
-
-
-## The Mobile renderer's default 3D buffer stores only 2 bits of alpha, which would band
-## soft edges into four steps. Soft mode needs the 16-bit float buffer while it is active.
-func _update_buffer_precision() -> void:
-	if not is_inside_tree():
-		return
-	var viewport := get_viewport()
-	var needs_precision := _enabled and cutout_mode == CutoutMode.SOFT
-	if needs_precision and not _hdr_overridden:
-		_hdr_restore = viewport.use_hdr_2d
-		viewport.use_hdr_2d = true
-		_hdr_overridden = true
-	elif not needs_precision and _hdr_overridden:
-		viewport.use_hdr_2d = _hdr_restore
-		_hdr_overridden = false
 
 
 func _process(_delta: float) -> void:

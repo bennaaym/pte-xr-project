@@ -23,15 +23,17 @@ For a Quest smoke test, launch the app, grant body tracking permission if prompt
 `materials/pte_body_cutout.gdshaderinc` computes how much of each proxy pixel shows the real body. `HandMeshPassthrough.cutout_mode` selects the edge treatment through the `PTE_*` global shader uniforms:
 
 - **Hard:** binary coverage. With environment depth, one nearest depth texel decides each pixel, so edges are sharp but blocky.
-- **Soft:** fractional coverage. The proxy rim fades with |N·V|, and with environment depth a 5-tap bilinear percentage-closer filter is applied.
+- **Soft:** fractional coverage. The proxy rim fades with |N·V|, and with environment depth a 5-tap bilinear percentage-closer filter is applied. The rim distributes coverage between neighboring alpha levels using screen-space noise.
 - **Dithered:** the Soft coverage is thresholded against interleaved gradient noise, so the edge becomes a binary stipple.
 
 The cutout keeps the existing `blend_sub` trick. The shader outputs `ALPHA = sqrt(coverage)` and `ALBEDO = room * ALPHA`, so the layer keeps `1 - coverage` of the room as premultiplied color. A desktop GPU test on the Mobile renderer confirmed this math. If Soft edges show a dark fringe on the headset, set `HandMeshPassthrough.premultiplied_output` to false.
 
 Two rendering details matter:
 
-- **Buffer precision:** the Mobile renderer's default 3D buffer stores only 2 bits of alpha, which bands Soft edges into four steps. While passthrough runs in Soft mode, `HandMeshPassthrough` turns on `use_hdr_2d` for the XR viewport. This uses an FP16 buffer and costs memory bandwidth. Hard and Dithered are binary, so they keep the cheaper buffer.
-- **Overlap:** the hand, forearm, and torso proxies overlap. The core pass (`pte_hand_mesh_cutout.gdshader`, priority 126) opens fully covered pixels and marks them in the stencil buffer. The rim pass (`pte_hand_mesh_cutout_rim.gdshader`, `next_pass`, priority 127) blends partial edges only where no core already opened the pixel. This prevents seams where one proxy's rim lies inside another proxy.
+- **Buffer precision:** all three cutout modes keep the room's original Mobile render buffer. Its 2-bit alpha has four levels. Soft rounds to those levels before blending so RGB and alpha agree, with spatial dithering to soften the steps. Dithered uses only the fully open and fully opaque levels.
+- **Overlap:** the core pass (priority 126) claims fully covered pixels in the stencil buffer. The Soft rim pass (priority 127) claims each remaining pixel on its first partial contribution, so two rims cannot subtract opacity twice. Where partial rims differ, the first drawn rim supplies the feather. Hard and Dithered skip rim coverage.
+
+Run the desktop GPU regression test with `godot --path . --xr-mode off --script res://tests/cutout_render_test.gd` using the Mobile renderer. It compares rendered alpha with one and two identical overlapping proxies, checks that Soft uses intermediate alpha, and compares opaque room RGB against the pre-passthrough baseline.
 
 ## Environment depth
 

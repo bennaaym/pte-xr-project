@@ -192,14 +192,14 @@ func _test_cutout_modes(main: Node, grab: GrabSlot, player: CharacterBody3D) -> 
 	_check(hard.indicator.visible and not soft.indicator.visible, "Only Hard should be lit after pressing")
 	_check(grab.press_switch_near(dithered.global_position + dithered.global_basis.z * 0.03), "The Dithered switch should respond to nearby XR input")
 	_check(passthrough.cutout_mode == HandMeshPassthrough.CutoutMode.DITHERED, "Dithered cutout mode did not apply")
-	soft.press()
 	passthrough.set_enabled(true)
-	_check(root.use_hdr_2d, "Soft edges need a high-precision alpha buffer while passthrough runs")
-	hard.press()
-	_check(not root.use_hdr_2d, "Leaving Soft mode should restore the buffer precision")
+	_check(not root.use_hdr_2d, "Starting passthrough should preserve the original room buffer")
 	soft.press()
+	_check(not root.use_hdr_2d, "Switching to Soft should preserve the original room buffer")
+	hard.press()
+	_check(not root.use_hdr_2d, "Switching to Hard should preserve the original room buffer")
 	passthrough.set_enabled(false)
-	_check(not root.use_hdr_2d, "Disabling passthrough should restore the buffer precision")
+	_check(not root.use_hdr_2d, "Disabling passthrough should preserve the original room buffer")
 
 
 func _test_upper_body_mask() -> void:
