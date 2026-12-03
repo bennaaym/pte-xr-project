@@ -15,6 +15,7 @@ Import `project.godot` and press **F5**. Godot uses desktop mode when OpenXR is 
 - **Props:** Aim at a movable book or mug and press **E** or left-click to pick it up. Press again to drop it.
 - **Whiteboard:** Pick up the marker or eraser, then aim at the board and hold left-click. Aim at the tray and press **E** to return the tool.
 - **Lights:** Aim at a switch by the door opposite the fireplace and press **E** or click. Only the selected preset is lit.
+- **Cutout edge:** The **Hard / Soft / Dithered** panel on the other side of the door selects the PTE boundary treatment. It only changes what you see in XR passthrough.
 
 ## XR mode on Meta Quest 3
 
@@ -27,6 +28,8 @@ Import `project.godot` and press **F5**. Godot uses desktop mode when OpenXR is 
 Use the left thumbstick to walk. Hold the controller grip or pinch to pick up props. Touch the board with a tool to write or erase, and release it near the tray to return it. Aim and pull the trigger or pinch near a wall switch to change the lighting.
 
 Upper-body mesh passthrough starts automatically on supported headsets. Grant body tracking permission if prompted and put down the controllers for bare-hand tracking. Live passthrough appears inside the tracked hand, arm, and torso masks, and the rest of the room stays virtual.
+
+Press **Hard**, **Soft**, or **Dithered** on the *Cutout edge* panel to change how the boundary between your body and the room is drawn. These are the three PTE edge treatments from Waldow et al.: a sharp binary edge, a smooth alpha gradient, and a high-frequency stipple. Soft is the default. When the headset grants the scene (spatial data) permission, the Quest depth sensor trims each tracked mask to your real silhouette. Otherwise, the tracked meshes alone define the cutout.
 
 ## Progress
 
@@ -67,3 +70,4 @@ The regular **Play** button runs the desktop preview on the Mac. Use **Remote De
 API references checked against the installed 5.1.0 binaries and matching upstream source:
 - https://godotvr.github.io/godot_openxr_vendors/api/class_openxrfbpassthroughextension.html
 - https://github.com/GodotVR/godot_openxr_vendors/blob/5.1.0-stable/plugin/src/main/cpp/classes/openxr_meta_passthrough_color_lut.cpp
+- The PTE cutout supports Hard, Soft, and Dithered edges, with optional Meta environment-depth refinement. 

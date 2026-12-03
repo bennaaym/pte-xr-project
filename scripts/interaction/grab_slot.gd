@@ -9,7 +9,7 @@ var held: RigidBody3D
 func press_switch_from_ray(from: Vector3, to: Vector3, excluded: Array[RID]) -> bool:
 	var ray := PhysicsRayQueryParameters3D.create(from, to, 1 | PROP_LAYER | SWITCH_LAYER, excluded)
 	var hit := get_world_3d().direct_space_state.intersect_ray(ray)
-	var wall_switch := hit.get("collider") as LightingSwitch
+	var wall_switch := hit.get("collider") as PanelSwitch
 	return wall_switch != null and wall_switch.press()
 
 
@@ -23,7 +23,7 @@ func press_switch_near(point: Vector3) -> bool:
 	var hits := get_world_3d().direct_space_state.intersect_shape(query, 1)
 	if hits.is_empty():
 		return false
-	var wall_switch := hits[0].get("collider") as LightingSwitch
+	var wall_switch := hits[0].get("collider") as PanelSwitch
 	return wall_switch != null and wall_switch.press()
 
 

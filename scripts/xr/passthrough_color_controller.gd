@@ -9,7 +9,17 @@ const LIGHT_SAMPLE_INTERVAL := 0.10
 const STYLE_UPDATE_INTERVAL := 1.0 / 30.0
 const STYLE_EPSILON := 0.008
 const NEUTRAL_BAND := 0.06
+const LUT_LUMA_WEIGHTS := Vector3(0.2126, 0.7152, 0.0722)
+const VIEW_EDGE_START := 0.65
+const MIN_SAMPLE_DEPTH_METERS := 0.25
 const HAND_TRACKERS := [&"/user/hand_tracker/left", &"/user/hand_tracker/right"]
+const SAMPLE_JOINTS: Array[XRHandTracker.HandJoint] = [
+	XRHandTracker.HAND_JOINT_PALM,
+	XRHandTracker.HAND_JOINT_WRIST,
+	XRHandTracker.HAND_JOINT_INDEX_FINGER_PHALANX_PROXIMAL,
+	XRHandTracker.HAND_JOINT_MIDDLE_FINGER_PHALANX_PROXIMAL,
+	XRHandTracker.HAND_JOINT_RING_FINGER_PHALANX_PROXIMAL,
+]
 const REQUIRED_METHODS := [
 	&"is_passthrough_started", &"has_color_passthrough_capability",
 	&"get_max_color_lut_resolution", &"set_color_lut", &"set_passthrough_filter",
@@ -24,6 +34,8 @@ const REQUIRED_METHODS := [
 @export_range(0.0, 1.0, 0.05) var tint_strength := 0.65
 @export_range(0.0, 2.0, 0.05) var transition_seconds := 0.35
 @export_range(0.0, 1.0, 0.05) var local_influence := 0.65
+## Minimum tint in the selected preset's direction before applying tint strength.
+@export_range(0.0, 1.0, 0.05) var preset_tint_floor := 0.10
 
 var _lighting: RoomLightingController
 var _extension: Object
@@ -100,14 +112,19 @@ func end_session() -> void:
 
 static func make_lut_image(gain: Color, resolution: int = LUT_RESOLUTION) -> Image:
 	# Vendor 5.1.0 accepts a strip of blue slices; red changes across a slice
-	# and green changes down it. The table multiplies each RGB channel.
+	# and green changes down it.
 	var image := Image.create_empty(resolution * resolution, resolution, false, Image.FORMAT_RGB8)
 	var denominator := float(resolution - 1)
+	var gain_rgb := Vector3(gain.r, gain.g, gain.b)
 	for blue in range(resolution):
 		for green in range(resolution):
 			for red in range(resolution):
-				image.set_pixel(blue * resolution + red, green, Color(
-					red / denominator * gain.r, green / denominator * gain.g, blue / denominator * gain.b))
+				var rgb := Vector3(red, green, blue) / denominator
+				var luma := rgb.dot(LUT_LUMA_WEIGHTS)
+				# Fade toward the input color near black and white.
+				var midtone_weight := 4.0 * luma * (1.0 - luma)
+				var mapped := rgb.lerp(rgb * gain_rgb, midtone_weight)
+				image.set_pixel(blue * resolution + red, green, Color(mapped.x, mapped.y, mapped.z))
 	return image
 
 
@@ -129,38 +146,58 @@ func _refresh_target() -> void:
 	var mixed := lerpf(preset_tint, local_tint, local_influence)
 	# Keep the selected wall preset recognizable even beside an opposing light.
 	if preset_tint > 0.0:
-		mixed = maxf(mixed, 0.25)
+		mixed = maxf(mixed, preset_tint_floor)
 	elif preset_tint < 0.0:
-		mixed = minf(mixed, -0.25)
+		mixed = minf(mixed, -preset_tint_floor)
 	_target_tint = clampf(mixed * tint_strength, -1.0, 1.0)
 
 
 func _sample_room_tint(fallback: float) -> float:
 	if not is_instance_valid(_camera) or not is_instance_valid(_origin):
 		return fallback
-	var sum := 0.0
-	var count := 0
+	var view_size := _camera.get_viewport().get_visible_rect().size
+	if view_size.x <= 0.0 or view_size.y <= 0.0:
+		return fallback
+	var world_to_view := _camera.get_camera_transform().affine_inverse()
+	var min_depth := MIN_SAMPLE_DEPTH_METERS * XRServer.world_scale
+	var weighted_tint := 0.0
+	var total_weight := 0.0
 	for tracker_name: StringName in HAND_TRACKERS:
-		var point := _tracked_hand_point(tracker_name)
-		if point.is_finite() and _camera.to_local(point).z < 0.0:
-			sum += _light_temperature(_lighting.sample_light_color(point))
-			count += 1
-	if count > 0:
-		return sum / count
-	# During tracking loss, sample the expected hand area in front of the head.
+		var points := _tracked_hand_points(tracker_name)
+		for point in points:
+			var depth := -(world_to_view * point).z
+			if depth <= _camera.near:
+				continue
+			var screen := (_camera.unproject_position(point) / view_size * 2.0 - Vector2.ONE).abs()
+			var visibility := 1.0 - smoothstep(VIEW_EDGE_START, 1.0, maxf(screen.x, screen.y))
+			if visibility <= 0.0:
+				continue
+			# Approximate projected area using depth and soften the field-of-view edge.
+			# Normalize per hand so more tracked joints alone do not add influence.
+			var distance := maxf(depth, min_depth)
+			var weight := visibility / (distance * distance * points.size())
+			weighted_tint += _light_temperature(_lighting.sample_light_color(point)) * weight
+			total_weight += weight
+	if total_weight > 0.0:
+		return weighted_tint / total_weight
+	# With no visible samples, estimate light in the expected hand area.
 	var point := _camera.to_global(Vector3(0.0, -0.25, -0.35) * XRServer.world_scale)
 	return _light_temperature(_lighting.sample_light_color(point))
 
 
-func _tracked_hand_point(tracker_name: StringName) -> Vector3:
+func _tracked_hand_points(tracker_name: StringName) -> PackedVector3Array:
+	var points := PackedVector3Array()
 	var hand := XRServer.get_tracker(tracker_name) as XRHandTracker
 	if not hand or not hand.has_tracking_data or hand.hand_tracking_source != XRHandTracker.HAND_TRACKING_SOURCE_UNOBSTRUCTED:
-		return Vector3.INF
-	for joint: XRHandTracker.HandJoint in [XRHandTracker.HAND_JOINT_PALM, XRHandTracker.HAND_JOINT_WRIST]:
+		return points
+	var reference_frame := XRServer.get_reference_frame()
+	var world_scale := XRServer.world_scale
+	for joint in SAMPLE_JOINTS:
 		if hand.get_hand_joint_flags(joint) & XRHandTracker.HAND_JOINT_FLAG_POSITION_TRACKED:
 			var position := hand.get_hand_joint_transform(joint).origin
-			return _origin.to_global(XRServer.get_reference_frame() * (position * XRServer.world_scale))
-	return Vector3.INF
+			if position.is_finite():
+				points.append(_origin.to_global(reference_frame * (position * world_scale)))
+	return points
 
 
 func _light_temperature(color: Color) -> float:

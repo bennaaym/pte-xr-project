@@ -1,5 +1,27 @@
 class_name HandMeshPassthrough
 extends Node3D
+## Opens live passthrough inside the tracked hand and upper-body proxies.
+## The cutout edge uses one of the three PTE boundary treatments.
+
+## Boundary treatments from the PTE edge-rendering study.
+enum CutoutMode {
+	HARD, ## Binary mask. Sharp, but can alias.
+	SOFT, ## Fractional alpha. A smooth gradient between body and room.
+	DITHERED, ## Binary stipple whose density follows the soft gradient.
+}
+
+signal cutout_mode_changed(mode: CutoutMode)
+
+@export var cutout_mode := CutoutMode.SOFT: set = set_cutout_mode
+## Grows the tracked proxies along their normals, in meters. At 0 the cutout never extends
+## past the tracked hand and body shapes, and environment depth can only trim them inward.
+@export_range(0.0, 0.03, 0.001) var proxy_inflation := 0.0: set = set_proxy_inflation
+## The passthrough compositor layer expects premultiplied color.
+## Turn off if soft edges show a dark fringe on the headset.
+@export var premultiplied_output := true: set = set_premultiplied_output
+
+## Set by XRRuntime while Meta environment depth is running.
+var environment_depth_active := false: set = set_environment_depth_active
 
 @onready var _hands: Array[XRNode3D] = [$LeftHand, $RightHand]
 @onready var upper_body: UpperBodyMask = $UpperBodyMask
@@ -7,6 +29,7 @@ extends Node3D
 
 func _ready() -> void:
 	set_enabled(false)
+	_apply_cutout_settings()
 
 
 func set_enabled(enabled: bool) -> void:
@@ -20,6 +43,36 @@ func set_enabled(enabled: bool) -> void:
 	else:
 		for hand in _hands:
 			hand.hide()
+
+
+func set_cutout_mode(mode: CutoutMode) -> void:
+	if cutout_mode == mode:
+		return
+	cutout_mode = mode
+	_apply_cutout_settings()
+	cutout_mode_changed.emit(mode)
+
+
+func set_environment_depth_active(active: bool) -> void:
+	environment_depth_active = active
+	_apply_cutout_settings()
+
+
+func set_premultiplied_output(premultiplied: bool) -> void:
+	premultiplied_output = premultiplied
+	_apply_cutout_settings()
+
+
+func set_proxy_inflation(inflation: float) -> void:
+	proxy_inflation = inflation
+	_apply_cutout_settings()
+
+
+func _apply_cutout_settings() -> void:
+	RenderingServer.global_shader_parameter_set(&"PTE_CUTOUT_MODE", int(cutout_mode))
+	RenderingServer.global_shader_parameter_set(&"PTE_PROXY_INFLATION", proxy_inflation)
+	RenderingServer.global_shader_parameter_set(&"PTE_USE_ENVIRONMENT_DEPTH", environment_depth_active)
+	RenderingServer.global_shader_parameter_set(&"PTE_PREMULTIPLIED_OUTPUT", premultiplied_output)
 
 
 func _process(_delta: float) -> void:

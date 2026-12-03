@@ -22,9 +22,9 @@ When a wall switch changes the room, the lighting controller applies the new lig
 
 ## 1. Find the samples in the room
 
-For each unobstructed OpenXR hand tracker, the controller uses the tracked palm joint, or the wrist if the palm is unavailable. The joint's position starts in tracking space. The controller applies world scale and the XR reference frame, then converts it to the room's world space using `XROrigin3D.to_global()`. This keeps the sample aligned when the player moves virtually or recenters. Samples behind the camera are ignored.
+For each unobstructed OpenXR hand tracker, the controller samples the palm, wrist, and three knuckles with valid tracked positions. It applies world scale and the XR reference frame, then converts the points to the room's world space using `XROrigin3D.to_global()`. This keeps the samples aligned when the player moves virtually or recenters.
 
-With two usable hands, the controller averages their estimates. With one tracked hand, it uses that sample. With neither, it samples a point 25 cm below and 35 cm in front of the headset so that temporary tracking loss does not force the tint to snap back. The headset currently accepts one RGB filter for the whole passthrough layer, so independent left/right hand colors are outside this method.
+Each point's weight falls toward the edge of the camera view and decreases with squared view depth. Off-screen and behind-camera points contribute nothing. Dividing by each hand's tracked point count keeps a hand from dominating just because more joints are tracked. This estimates screen prominence from joint positions. It does not measure the rendered silhouette area or occlusion by virtual objects. With no visible samples, the controller samples a point 25 cm below and 35 cm in front of the headset. The headset applies one RGB filter to the whole passthrough layer.
 
 ## 2. Estimate the local virtual light color
 
@@ -40,7 +40,7 @@ The weights are a practical approximation for this scene. The sample does not tr
 ## 3. Turn the light estimate into a stable color adjustment
 
 - **Temperature:** Convert sampled RGB to a signed warm/cool value using `red - blue`. A `0.06` neutral band prevents subtle white-balance differences from tinting the default room unnecessarily. Normalize positive values with the configured warm-light color and negative values with the cool-light color.
-- **Preset and position:** Use preset anchors of `0` (Neutral), `+1` (Warm) and `-1` (Cool). Blend the preset and sampled temperature via **Local Influence** (default `0.65`). In Warm or Cool, limit the result to at least `0.25` in the chosen direction before applying **Tint Strength** (default `0.65`). This keeps a switch recognizable even when the hands are near an opposing light.
+- **Preset and position:** Use preset anchors of `0` (Neutral), `+1` (Warm) and `-1` (Cool). Blend the preset and sampled temperature via **Local Influence** (default `0.65`). In Warm or Cool, apply **Preset Tint Floor** (default `0.10`) in the chosen direction before applying **Tint Strength** (default `0.65`). A floor of zero lets local light bring either preset to neutral.
 - **Smoothing:** Sample about ten times per second. Interpolate the displayed tint toward the latest target with exponential smoothing, using a factor of `1 - exp(-3 × dt / duration)`. The default **Transition Seconds** value of `0.35` gets within about 5% of a stationary target over that time. A new target can arrive during an existing transition without resetting the displayed tint.
 - **Update budget:** Limit compositor style updates to at most 30 per second and skip insignificant changes (less than `0.008`). Steady lighting does not keep sending duplicate styles. A near-zero tint disables the filter, leaving the original passthrough colors.
 
@@ -48,9 +48,9 @@ The weights are a practical approximation for this scene. The sample does not tr
 
 The bundled OpenXR Vendors plugin exposes `OpenXRFbPassthroughExtension` and Meta's `XR_META_passthrough_color_lut`. After checking that the passthrough layer is running, supports color, and reports a usable lookup-table resolution, the controller creates a warm and a cool **RGB lookup table (LUT)** once per XR session.
 
-Each table samples an RGB cube at up to `16 × 16 × 16` entries. The Godot image is a horizontal strip (`N² × N`): blue selects the slice, red selects the column within it, and green selects the row. Each entry multiplies its input RGB channels by the corresponding preset color. This keeps black black and preserves texture, shading, and color variation from the real camera. It neither flattens the hand into a solid color nor exposes the raw camera image to application code.
+Each table samples an RGB cube at up to `16 × 16 × 16` entries. The Godot image is a horizontal strip (`N² × N`): blue selects the slice, red selects the column within it, and green selects the row. Each entry blends the input color toward the preset RGB gains using `4 × luma × (1 − luma)`. The adjustment peaks in the midtones and fades toward black and white to retain more shadow and highlight color.
 
-Each update selects the warm or cool table based on the sign of the smoothed tint and sends its magnitude as the runtime blend weight. Conceptually, the resulting pixel is `mix(original_RGB, original_RGB × LUT_gain, tint_weight)`. The tables are reused as the user walks or switches modes; no images are created per frame, and the project does not request new Android camera permissions.
+Each update selects the warm or cool table based on the sign of the smoothed tint and sends its magnitude as the runtime blend weight between the original and mapped colors. The tables are reused as the user walks or switches modes.
 
 Desktop mode starts with the normal virtual scene. Missing passthrough color support leaves ordinary passthrough active. Transient passthrough pauses suspend style updates and reapply the current tint after resume; normal session shutdown resets the filter and releases the tables.
 
@@ -65,6 +65,7 @@ Open `Main.tscn`, select **Main → PassthroughColor**, and use the Inspector. R
 | Enabled | On | Turn off for a baseline run with the same virtual room, cutout and camera feed. |
 | Tint Strength | 0.65 | Reduce if skin looks too colored. Raise only after comparing against the baseline. |
 | Local Influence | 0.65 | Increase for more influence from position. At zero, color responds only to the switches. |
+| Preset Tint Floor | 0.10 | Lower to let local lighting soften Warm or Cool. Set to 0.25 for the previous floor. |
 | Transition Seconds | 0.35 | Increase if moving between lights feels abrupt. Set to zero for the next eligible update without smoothing. |
 
 ## Verification and reproducible headset check
@@ -75,7 +76,7 @@ The local tests exercise desktop startup, the existing room smoke tests, RGB map
 2. Start near the door in **Neutral**. Look at a raised hand. Compare the same hand near the fireplace and then under the reading lamp. Return to the door; the tint should ease back toward natural.
 3. At the same spot near the door, switch from **Neutral → Warm → Cool → Neutral**. Check for amber and blue in the appropriate modes, no jumps when switching quickly, and no loss of detail. Repeat near the fireplace; Cool should remain blue but be less pronounced.
 4. Hold a virtual book while switching presets. Check both eyes and verify the book and room still occlude the hand as before, and that the cutout outline tracks the hand. Try lowering one hand and bringing it back.
-5. To compare with the baseline, redeploy with **Enabled** off. Use the same physical lighting, pose, room location, and switch setting in both runs. Record visual coherence, skin detail, transition comfort, and if available CPU/GPU frame time. Do not treat on-device performance or immersion gain as measured until this comparison is run.
+5. Compare three builds on the same headset: **Enabled** off, the previous adaptive tint from commit `060960f`, and the updated tint. Keep the physical lighting, pose, room location, and switch setting consistent. In Neutral, place one hand near the fireplace and one farther away, then move one hand to the edge of view. Record color match, skin detail in shadows and highlights, transition comfort, and CPU/GPU frame time if available.
 
 ## Limits
 

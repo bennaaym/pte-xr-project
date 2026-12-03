@@ -8,12 +8,12 @@ class FakeLut extends RefCounted:
 class TestColor extends PassthroughColorController:
 	var created := 0
 	var fail_creation := false
-	var hand_points: Dictionary[StringName, Vector3] = {}
+	var hand_points: Dictionary[StringName, PackedVector3Array] = {}
 	func _create_lut(image: Image) -> RefCounted:
 		created += 1
 		return null if fail_creation else FakeLut.new(image)
-	func _tracked_hand_point(tracker_name: StringName) -> Vector3:
-		return hand_points.get(tracker_name, Vector3.INF)
+	func _tracked_hand_points(tracker_name: StringName) -> PackedVector3Array:
+		return hand_points.get(tracker_name, PackedVector3Array())
 
 class FakePassthrough extends RefCounted:
 	var started := true
@@ -99,15 +99,21 @@ func run() -> void:
 	check(is_equal_approx(controller._visible_tint, halfway), "Rapid switching does not reset visible tint")
 	controller._process(1.0)
 	check(extension.mode == 4 and controller._visible_tint < 0.0, "Cool switches to the blue table")
-	var cool := (extension.target as FakeLut).image.get_pixel(255, 15)
+	var cool_image := (extension.target as FakeLut).image
+	var cool := cool_image.get_pixel(136, 8)
 	check(cool.b > cool.g and cool.g > cool.r, "Cool retains color detail with a blue bias")
-	check((extension.target as FakeLut).image.get_pixel(0, 0) == Color.BLACK, "Tint does not add a flat colored haze to blacks")
+	check(cool_image.get_pixel(0, 0) == Color.BLACK, "Tint does not add a flat colored haze to blacks")
+	check(cool_image.get_pixel(255, 15) == Color.WHITE, "Tint preserves white highlights")
+	var shadow := cool_image.get_pixel(17, 1)
+	var highlight := cool_image.get_pixel(238, 14)
+	check((shadow.b - shadow.r) / shadow.b < (cool.b - cool.r) / cool.b, "Shadows receive less relative tint than midtones")
+	check((highlight.b - highlight.r) / highlight.b < (cool.b - cool.r) / cool.b, "Highlights receive less relative tint than midtones")
 	var calls := extension.calls
 	controller._process(1.0)
 	check(controller.created == 2 and extension.calls == calls, "Stable color causes no native style updates or allocation")
 	lights.apply_preset(RoomLightingController.LightingPreset.WARM)
 	controller._process(1.0)
-	var warm := (extension.target as FakeLut).image.get_pixel(255, 15)
+	var warm := (extension.target as FakeLut).image.get_pixel(136, 8)
 	check(warm.r > warm.g and warm.g > warm.b, "Warm has an amber bias")
 	controller.enabled = false
 	controller._process(1.0)
@@ -148,43 +154,61 @@ func run() -> void:
 	var camera := XRCamera3D.new()
 	main.add_child(origin)
 	origin.add_child(camera)
-	camera.position = Vector3(0, 1.64, 2.3)
+	camera.position = Vector3(0, 1.3, 2.3)
 	var center := Vector3(0, 1.30, 1.8)
 	var fire := lights.fireplace_light.global_position + Vector3(0, 0.58, 0.36)
 	var lamp: Vector3 = lights.get_node("ReadingLampLight").global_position + Vector3(0, -0.22, 0.35)
 	var left := PassthroughColorController.HAND_TRACKERS[0] as StringName
 	var right := PassthroughColorController.HAND_TRACKERS[1] as StringName
 	lights.apply_preset(RoomLightingController.LightingPreset.NEUTRAL)
-	controller.hand_points[left] = center
+	controller.hand_points[left] = PackedVector3Array([center])
 	check(controller.begin_session(extension, origin, camera), "Adaptive session starts with a camera and tracking origin")
 	controller._process(0.1)
 	var center_tint := controller._visible_tint
 	check(absf(center_tint) < 0.04, "Default lighting stays nearly natural away from local warm lights")
 	var cached_count := controller.created
-	controller.hand_points[left] = fire
+	controller.hand_points[left] = PackedVector3Array([fire])
 	controller._process(0.1)
 	var fire_tint := controller._visible_tint
 	check(fire_tint > center_tint + 0.1, "The fireplace warms a tracked hand without a switch press")
-	controller.hand_points[left] = lamp
+	controller.hand_points[left] = PackedVector3Array([lamp])
 	controller._process(0.1)
 	check(controller._visible_tint > center_tint + 0.08, "The reading lamp also warms the tint")
-	controller.hand_points[left] = fire
-	controller.hand_points[right] = center
+	controller.hand_points[left] = PackedVector3Array([fire, center])
 	controller._process(0.1)
-	check(controller._visible_tint > center_tint and controller._visible_tint < fire_tint, "The shared layer balances two tracked hands")
-	controller.hand_points[right] = Vector3(0, 1.3, 3.0)
+	var mixed_joints := controller._visible_tint
+	check(mixed_joints < fire_tint, "A second visible joint contributes to the light estimate")
+	controller.hand_points[left] = PackedVector3Array([fire, fire])
+	controller.hand_points[right] = PackedVector3Array([center])
+	controller._process(0.1)
+	var mixed_hands := controller._visible_tint
+	check(mixed_hands < lerpf(center_tint, fire_tint, 0.5), "The nearer hand has more influence")
+	controller.hand_points[left] = PackedVector3Array([fire])
+	controller._process(0.1)
+	check(is_equal_approx(controller._visible_tint, mixed_hands), "Extra tracked joints alone do not add hand weight")
+	controller.hand_points[right] = PackedVector3Array([Vector3(10, 1.3, 1.8)])
+	controller._process(0.1)
+	check(is_equal_approx(controller._visible_tint, fire_tint), "An off-screen hand does not bias the sample")
+	controller.hand_points[right] = PackedVector3Array([Vector3(0, 1.3, 3.0)])
 	controller._process(0.1)
 	check(is_equal_approx(controller._visible_tint, fire_tint), "A hand behind the camera does not bias the sample")
 	lights.apply_preset(RoomLightingController.LightingPreset.COOL)
 	controller._process(0.1)
 	var cool_fire := controller._visible_tint
-	controller.hand_points[left] = center
+	controller.preset_tint_floor = 1.0
+	controller._process(0.1)
+	check(is_equal_approx(controller._visible_tint, -controller.tint_strength), "The configurable floor applies before tint strength")
+	controller.preset_tint_floor = 0.0
+	controller._process(0.1)
+	check(controller._visible_tint > -controller.tint_strength, "Lowering the floor lets local light soften the preset")
+	controller.preset_tint_floor = 0.10
+	controller.hand_points[left] = PackedVector3Array([center])
 	controller._process(0.1)
 	check(controller._visible_tint < cool_fire and cool_fire < 0.0, "Cool remains blue but warmer sources temper it")
 	lights.apply_preset(RoomLightingController.LightingPreset.WARM)
 	controller._process(0.1)
 	var warm_center := controller._visible_tint
-	controller.hand_points[left] = fire
+	controller.hand_points[left] = PackedVector3Array([fire])
 	controller._process(0.1)
 	check(controller._visible_tint > warm_center and warm_center > 0.0, "Warm remains amber and intensifies near the fireplace")
 	controller.hand_points.clear()
