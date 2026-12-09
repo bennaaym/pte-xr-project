@@ -14,13 +14,14 @@ signal cutout_mode_changed(mode: CutoutMode)
 
 @export var cutout_mode := CutoutMode.SOFT: set = set_cutout_mode
 ## Grows the tracked proxies along their normals, in meters. At 0 the cutout never extends
-## past the tracked hand and body shapes, and environment depth can only trim them inward.
+## past the tracked hand and body shapes. Environment depth trims the approximate
+## body proxies; tracked hand meshes keep their own silhouette.
 @export_range(0.0, 0.03, 0.001) var proxy_inflation := 0.0: set = set_proxy_inflation
 ## The passthrough compositor layer expects premultiplied color.
 ## Turn off if soft edges show a dark fringe on the headset.
 @export var premultiplied_output := true: set = set_premultiplied_output
 
-## Set by XRRuntime while Meta environment depth is running.
+## Set by XRRuntime while Meta environment depth is running for body refinement.
 var environment_depth_active := false: set = set_environment_depth_active
 
 @onready var _hands: Array[XRNode3D] = [$LeftHand, $RightHand]

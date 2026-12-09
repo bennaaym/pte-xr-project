@@ -16,11 +16,10 @@ void fragment() {
 	if (coverage <= 0.0 || coverage >= 1.0) {
 		discard;
 	}
-	// Match the Mobile room buffer's four alpha levels. Select between adjacent
-	// levels with screen-space noise to soften the steps and keep RGB matched to alpha.
-	float scaled_coverage = coverage * 3.0;
-	float round_up = interleaved_gradient_noise(FRAGCOORD.xy) < fract(scaled_coverage) ? 1.0 : 0.0;
-	coverage = (floor(scaled_coverage) + round_up) / 3.0;
+	// The Mobile room buffer has four alpha levels. Round deterministically so
+	// Soft does not punch noisy holes in fingers or sleeves. Dithered remains
+	// the explicit stippled condition. Keep RGB subtraction matched to alpha.
+	coverage = floor(coverage * 3.0 + 0.5) / 3.0;
 	if (coverage == 0.0) {
 		discard;
 	}
