@@ -1,0 +1,63 @@
+{
+  "measured_source_commit": "961e01665aef9806a188bcef64461aeaa346845c",
+  "measurement_date": "2026-12-05",
+  "packaged_date": "2026-12-09",
+  "scripts": [
+    {
+      "source": "make_comparison_report.py",
+      "published_path": "scripts/make_comparison_report.py",
+      "original_sha256": "5cbf0c8b736931d553c61ff9763658f3f4cf1b441f7027be55f85610eed66fad",
+      "published_sha256": "157a7d601ec86c63e8e6dbed8563932e6f2f2035a23945adda1c8d607531db1c",
+      "packaging_changes": [
+        "Results folder is a required command-line argument pointing to local data. No measurement or report calculations changed."
+      ]
+    },
+    {
+      "source": "analyze_color_reference.py",
+      "published_path": "scripts/analyze_color_reference.py",
+      "original_sha256": "5520ae377ef6f335c19310d7309aeae2874ad6f7ae0b1c5841ea07eeb79301bb",
+      "published_sha256": "f1af8357ccb336f9b7a888a5c2e7593be065603b0735f8c7e69398dd88a3b665",
+      "packaging_changes": [
+        "Results folder is a required command-line argument pointing to local data. Added a clear missing-capture error. Original ROI selection and color calculations unchanged."
+      ]
+    },
+    {
+      "source": "run_comparison.py",
+      "published_path": "archive/20261205/run_comparison.py",
+      "original_sha256": "af6109f0597323f5fbe2d1c92c76751c108def3c600e34e1e6281b818b1c7a59",
+      "published_sha256": "bbac0c08c82f4db4108838ab8f96837dece08734e24aeec234e7c0ae3cbf9544",
+      "packaging_changes": [
+        "Added an explicit opt-in guard for archived device scripts.",
+        "Personal workspace path and device serial use environment variables. Historical process/object IDs and measurement/restore logic retained."
+      ]
+    },
+    {
+      "source": "verify_and_restore_comparison.py",
+      "published_path": "archive/20261205/verify_and_restore_comparison.py",
+      "original_sha256": "103f108ba68071cb1b85af5d6cc1c072baf0f1b6d4ed2fe7c3eea69a7dd4f57a",
+      "published_sha256": "61dd5f3a9bb627509ca2e34693ccf21a3cdc6c4063954e6679aa7074e88f6d7e",
+      "packaging_changes": [
+        "Added an explicit opt-in guard for archived device scripts.",
+        "Personal workspace path and device serial use environment variables. Historical process/object IDs and measurement/restore logic retained."
+      ]
+    },
+    {
+      "source": "debug_control.gd",
+      "published_path": "archive/20261205/debug_control.gd",
+      "original_sha256": "46c866906114523210a7ea2319a388b934c47e42ba2ff518725ccb57e778cf68",
+      "published_sha256": "27550b71bfdeac25e78f4a96a84efdc5b66733f8ebd4870e61d218315522ad15",
+      "packaging_changes": [
+        "Personal workspace path uses PTE_ROOT. Added explicit opt-in guard. Debugger protocol unchanged."
+      ]
+    },
+    {
+      "source": "export_color_luts.gd",
+      "published_path": "scripts/export_color_luts.gd",
+      "original_sha256": "87c176b514cd1ef0f739ba9c7538b2c31e3d6812a74e5fe525915fe1436bdd75",
+      "published_sha256": "662d5d207afea69c51970322b5f0fe0ab39e6f0feeb62ead2ebf27e7dcb93b1b",
+      "packaging_changes": [
+        "Output directory uses PTE_BENCHMARK_RESULTS. LUT export unchanged; exported LUT images were not used for the reported captured-color scores."
+      ]
+    }
+  ]
+}

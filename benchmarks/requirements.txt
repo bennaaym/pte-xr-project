@@ -1,0 +1,6 @@
+# Versions installed during the December 5 color analysis.
+# Report generation itself uses only the Python standard library.
+numpy==2.5.0
+Pillow==10.2.0
+scikit-image==0.26.0
+matplotlib==3.11.0
