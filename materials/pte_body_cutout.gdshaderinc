@@ -17,6 +17,9 @@ global uniform highp mat4 META_ENVIRONMENT_DEPTH_PROJECTION_VIEW_RIGHT;
 uniform sampler2D room_color : hint_screen_texture, filter_nearest, repeat_disable;
 // Soft and dithered proxy edges ramp coverage over this range of |N.V|.
 uniform float mesh_edge_softness : hint_range(0.05, 1.0) = 0.45;
+// Coarse body proxies need sensor trimming. Tracked hand meshes already provide
+// the finger silhouette; low-resolution or delayed depth must not erase it.
+uniform bool use_environment_depth = true;
 // Sensor surfaces up to this far behind the proxy surface count as the body (meters).
 uniform float body_depth_tolerance : hint_range(0.0, 0.3) = 0.06;
 // Soft and dithered depth edges filter over this radius (environment depth texels).
@@ -100,7 +103,7 @@ float cutout_coverage(vec3 normal, vec3 view, vec3 camera_position, bool left_ey
 		// |N.V| falls to zero at the proxy silhouette, giving a feathered rim.
 		coverage = smoothstep(0.0, mesh_edge_softness, abs(dot(normalize(normal), normalize(view))));
 	}
-	if (PTE_USE_ENVIRONMENT_DEPTH && META_ENVIRONMENT_DEPTH_AVAILABLE) {
+	if (use_environment_depth && PTE_USE_ENVIRONMENT_DEPTH && META_ENVIRONMENT_DEPTH_AVAILABLE) {
 		coverage *= depth_coverage(mode, camera_position, left_eye, layer);
 	}
 	if (mode == MODE_DITHERED) {
