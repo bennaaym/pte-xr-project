@@ -22,8 +22,8 @@ For a Quest smoke test, launch the app, grant body tracking permission if prompt
 
 `materials/pte_body_cutout.gdshaderinc` computes how much of each proxy pixel shows the real body. `HandMeshPassthrough.cutout_mode` selects the edge treatment through the `PTE_*` global shader uniforms:
 
-- **Hard:** binary coverage. Tracked hands use their mesh silhouette. Body proxies use the nearest environment-depth texel when depth is available.
-- **Soft:** fractional coverage. The proxy rim fades with |N·V|. The hand material uses a narrower fade (0.15 instead of the body's 0.45) to preserve thin fingers. Body proxies also use a 5-tap bilinear depth filter. Coverage rounds deterministically to the Mobile buffer's alpha levels; Soft no longer adds screen-space noise.
+- **Hard** uses binary coverage from tracked meshes.
+- **Soft** fades the rim with a narrower transition on hands to preserve thin fingers.
 - **Dithered:** the Soft coverage is thresholded against interleaved gradient noise, so the edge becomes a binary stipple.
 
 The cutout keeps the existing `blend_sub` trick. The shader outputs `ALPHA = sqrt(coverage)` and `ALBEDO = room * ALPHA`, so the layer keeps `1 - coverage` of the room as premultiplied color. A desktop GPU test on the Mobile renderer confirmed this math. If Soft edges show a dark fringe on the headset, set `HandMeshPassthrough.premultiplied_output` to false.
@@ -35,18 +35,18 @@ Two rendering details matter:
 
 Run the desktop GPU regression test with `godot --path . --xr-mode off --script res://tests/cutout_render_test.gd` using the Mobile renderer. It compares rendered alpha with one and two identical overlapping proxies, checks that Soft uses intermediate alpha, and compares opaque room RGB against the pre-passthrough baseline.
 
-## Environment depth
+## Embodiment modes
 
-`XR_META_environment_depth` is enabled in project settings, and its global uniforms are declared under `[shader_globals]` so the shader also compiles on desktop. `XRRuntime` starts it after passthrough starts. It requests `com.oculus.permission.USE_SCENE` if that permission is missing and keeps hand removal disabled, so hand surfaces remain available where they overlap the body proxies. If depth does not start within 3 s, the runtime falls back to proxy-only cutouts.
+Right-controller A toggles between PTE and Non-PTE. Neither mode requires environment depth.
 
-With depth active, a **body proxy** pixel is cut only where the sensor sees a surface no farther than `body_depth_tolerance` (6 cm by default) behind the proxy surface. The actual tracked hand materials set `use_environment_depth = false` in both core and rim passes: a coarse, missing, or delayed depth sample must not erase a tracked finger. Virtual objects still occlude hands through the normal scene depth test. Body materials retain environment-depth refinement. The proxies are not enlarged by default (`HandMeshPassthrough.proxy_inflation = 0`). An on-headset test showed that a 2 cm margin let the real room show through a visible gap around the body. Raising `proxy_inflation` covers more of the real body when tracking lags, but the depth map is coarse, so the margin also reveals background. The tracked proxies restrict the opening to their estimated shapes, not a camera-derived skin segmentation. Tracking/passthrough misalignment can therefore still reveal real background at fingertips, especially in motion or near a real surface. This change does not add RGB segmentation or a tracking-latency correction.
+The tracked proxies restrict the opening to their estimated shapes. Tracking and passthrough misalignment can still reveal real background at fingertips, especially in motion. Increasing `proxy_inflation` can reveal more background.
 
 On-headset checks: compare Soft and Hard while opening/closing and rotating both hands, moving toward the switches, and holding a book. Check both eyes for missing fingers, background halos, wrist seams, and correct virtual-object occlusion. Dithered intentionally remains a stippled research condition. Automated rendering tests cannot establish real-hand/passthrough alignment or headset image quality.
 
 
 ## Hand cutout regression (December 2026)
 
-Run `godot --path . --xr-mode off --script res://tests/hand_cutout_render_test.gd` with the Mobile renderer and a GPU display. It uses the actual hand material on a synthetic mesh and tests valid foreground, background, and missing sensor depth in all three modes. It also checks that body depth trimming remains active, Soft has constant fractional alpha on a nearly uniform-coverage patch, and Dithered still uses binary stippling.
+Run `godot --path . --xr-mode off --script res://tests/hand_cutout_render_test.gd` with the Mobile renderer and a GPU display to check hand and torso coverage, uniform Soft edges and binary Dithered edges.
 
 On the desktop NVIDIA GPU at 128 × 128 pixels, the original shaders failed seven assertions: background or missing depth erased the hand test shape in each mode, and the Soft patch contained randomly opaque pixels. The corrected shaders passed all cases: changing synthetic depth altered zero hand pixels, and the Soft patch had uniform alpha of approximately 0.667. The existing overlap/room-color regression also passed with zero measured overlap-alpha and opaque-room RGB differences. These are synthetic rendering checks, not Quest performance or hand-alignment measurements.
 

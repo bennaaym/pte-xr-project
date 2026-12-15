@@ -1,16 +1,19 @@
 class_name XRRuntime
 extends Node
 
+enum Mode { NON_PTE, PTE }
+signal mode_changed(active: Mode, status: String)
+
+var requested_mode := Mode.PTE
+var active_mode := Mode.NON_PTE
+var mode_status := "Non-PTE"
+var _session_active := false
+
 const PASSTHROUGH_START_TIMEOUT_MS := 1500
-const ENVIRONMENT_DEPTH_START_TIMEOUT_MS := 3000
-const ENVIRONMENT_DEPTH_SINGLETON := "OpenXRMetaEnvironmentDepthExtension"
-const SCENE_PERMISSION := "com.oculus.permission.USE_SCENE"
 
 @export var xr_player_path: NodePath
 @export var desktop_player_path: NodePath
 @export var world_environment_path: NodePath
-## Refine the body cutout with the headset depth sensor when the runtime supports it.
-@export var use_environment_depth := true
 
 @onready var xr_player: Node3D = get_node(xr_player_path)
 @onready var xr_origin: XROrigin3D = xr_player.get_node("XROrigin3D")
@@ -24,9 +27,6 @@ var _openxr: OpenXRInterface
 var _passthrough: Object
 var _spawn_aligned := false
 var _passthrough_start_deadline_ms := 0
-var _environment_depth: Object
-var _environment_depth_deadline_ms := 0
-var _awaiting_scene_permission := false
 var _vr_background_mode: Environment.BGMode
 var _vr_background_color: Color
 var _vr_transparent_bg: bool
@@ -34,6 +34,8 @@ var _vr_transparent_bg: bool
 
 func _ready() -> void:
 	set_process(false)
+	var right := xr_origin.get_node("RightController") as XRController3D
+	right.button_pressed.connect(_on_right_button_pressed)
 	if DisplayServer.get_name() == "headless":
 		_activate_desktop()
 		return
@@ -60,12 +62,12 @@ func _process(_delta: float) -> void:
 		if _passthrough.call("is_passthrough_started"):
 			_passthrough_start_deadline_ms = 0
 			passthrough_color.begin_session(_passthrough, xr_origin, xr_camera)
+			_report(Mode.PTE, "PTE")
 		elif Time.get_ticks_msec() >= _passthrough_start_deadline_ms:
 			push_warning("[XR] Mesh passthrough failed to start. Restoring opaque VR.")
 			_disable_mesh_passthrough()
-	if _environment_depth_deadline_ms > 0:
-		_poll_environment_depth()
-	if _spawn_aligned and _passthrough_start_deadline_ms == 0 and _environment_depth_deadline_ms == 0:
+			_report(Mode.NON_PTE, "Non-PTE · Passthrough unavailable")
+	if _spawn_aligned and _passthrough_start_deadline_ms == 0:
 		set_process(false)
 
 
@@ -83,13 +85,44 @@ func _try_align_spawn() -> void:
 
 
 func _on_session_begun() -> void:
-	_enable_mesh_passthrough()
+	_session_active = true
+	select_mode(requested_mode)
 	set_process(true)
 
 
 func _on_session_stopping() -> void:
+	_session_active = false
 	set_process(false)
 	_disable_mesh_passthrough()
+	_report(Mode.NON_PTE, "Non-PTE")
+
+
+func _report(active: Mode, status: String) -> void:
+	active_mode = active
+	mode_status = status
+	mode_changed.emit(active, status)
+
+
+func _on_right_button_pressed(action: StringName) -> void:
+	if not _session_active or action != &"ax_button":
+		return
+	select_mode(Mode.NON_PTE if requested_mode == Mode.PTE else Mode.PTE)
+
+
+func select_mode(mode: Mode) -> void:
+	requested_mode = mode
+	if mode == Mode.NON_PTE or not _session_active:
+		_disable_mesh_passthrough()
+		_report(Mode.NON_PTE, "Non-PTE" if mode == Mode.NON_PTE else "Non-PTE · XR unavailable")
+		return
+	_enable_mesh_passthrough()
+	if not _passthrough:
+		_report(Mode.NON_PTE, "Non-PTE · Passthrough unavailable")
+	elif _passthrough_start_deadline_ms:
+		_report(Mode.NON_PTE, "Starting PTE…")
+		set_process(true)
+	else:
+		_report(Mode.PTE, "PTE")
 
 
 func _exit_tree() -> void:
@@ -126,7 +159,6 @@ func _enable_mesh_passthrough() -> void:
 	_openxr.environment_blend_mode = XRInterface.XR_ENV_BLEND_MODE_ALPHA_BLEND
 	_passthrough = extension
 	_passthrough_start_deadline_ms = Time.get_ticks_msec() + PASSTHROUGH_START_TIMEOUT_MS
-	_start_environment_depth()
 
 
 func _disable_mesh_passthrough() -> void:
@@ -134,7 +166,6 @@ func _disable_mesh_passthrough() -> void:
 	passthrough_color.end_session()
 	if not _passthrough:
 		return
-	_stop_environment_depth()
 	_openxr.environment_blend_mode = XRInterface.XR_ENV_BLEND_MODE_OPAQUE
 	world_environment.environment.background_mode = _vr_background_mode
 	world_environment.environment.background_color = _vr_background_color
@@ -142,58 +173,3 @@ func _disable_mesh_passthrough() -> void:
 	mesh_passthrough.set_enabled(false)
 	_passthrough = null
 	_passthrough_start_deadline_ms = 0
-
-
-func _start_environment_depth() -> void:
-	if not use_environment_depth or _environment_depth or not _passthrough:
-		return
-	if not Engine.has_singleton(ENVIRONMENT_DEPTH_SINGLETON):
-		return
-	var extension := Engine.get_singleton(ENVIRONMENT_DEPTH_SINGLETON)
-	if not extension.call("is_environment_depth_supported"):
-		return
-	if OS.get_name() == "Android" and not OS.get_granted_permissions().has(SCENE_PERMISSION):
-		# Environment depth reads spatial data, which needs the scene permission.
-		if not _awaiting_scene_permission:
-			_awaiting_scene_permission = true
-			get_tree().on_request_permissions_result.connect(_on_permission_result)
-			OS.request_permission(SCENE_PERMISSION)
-		return
-	extension.call("start_environment_depth")
-	_environment_depth = extension
-	_environment_depth_deadline_ms = Time.get_ticks_msec() + ENVIRONMENT_DEPTH_START_TIMEOUT_MS
-	set_process(true)
-
-
-func _poll_environment_depth() -> void:
-	if _environment_depth.call("is_environment_depth_started"):
-		_environment_depth_deadline_ms = 0
-		# The cutout needs the hands in the depth map. Removal only applies once depth runs.
-		if _environment_depth.call("is_hand_removal_supported"):
-			_environment_depth.call("set_hand_removal_enabled", false)
-		mesh_passthrough.environment_depth_active = true
-		print("[XR] Environment depth active. Cutouts follow the depth sensor.")
-	elif Time.get_ticks_msec() >= _environment_depth_deadline_ms:
-		push_warning("[XR] Environment depth failed to start. Using tracked proxy cutouts only.")
-		_stop_environment_depth()
-
-
-func _stop_environment_depth() -> void:
-	mesh_passthrough.environment_depth_active = false
-	_environment_depth_deadline_ms = 0
-	if not _environment_depth:
-		return
-	if _environment_depth.call("is_environment_depth_started"):
-		_environment_depth.call("stop_environment_depth")
-	_environment_depth = null
-
-
-func _on_permission_result(permission: String, granted: bool) -> void:
-	if permission != SCENE_PERMISSION:
-		return
-	_awaiting_scene_permission = false
-	get_tree().on_request_permissions_result.disconnect(_on_permission_result)
-	if granted:
-		_start_environment_depth()
-	else:
-		push_warning("[XR] Scene permission denied. Using tracked proxy cutouts only.")

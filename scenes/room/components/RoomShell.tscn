@@ -21,73 +21,73 @@ albedo_color = Color(0.85, 0.8, 0.71, 1)
 roughness = 0.83
 
 [sub_resource type="BoxMesh" id="FloorMesh"]
-size = Vector3(6.4, 0.1, 6.8)
+size = Vector3(5, 0.1, 5)
 material = SubResource("OakFloor")
 
 [sub_resource type="BoxShape3D" id="FloorShape"]
-size = Vector3(6.4, 0.1, 6.8)
+size = Vector3(5, 0.1, 5)
 
 [sub_resource type="BoxMesh" id="CeilingMesh"]
-size = Vector3(6.4, 0.1, 6.8)
+size = Vector3(5, 0.1, 5)
 material = SubResource("CeilingPaint")
 
 [sub_resource type="BoxShape3D" id="CeilingShape"]
-size = Vector3(6.4, 0.1, 6.8)
+size = Vector3(5, 0.1, 5)
 
 [sub_resource type="BoxMesh" id="BackWallMesh"]
-size = Vector3(6.4, 2.9, 0.1)
+size = Vector3(5, 2.9, 0.1)
 material = SubResource("Plaster")
 
 [sub_resource type="BoxShape3D" id="BackWallShape"]
-size = Vector3(6.4, 2.9, 0.1)
+size = Vector3(5, 2.9, 0.1)
 
 [sub_resource type="BoxMesh" id="FrontWallMesh"]
-size = Vector3(6.4, 2.9, 0.1)
+size = Vector3(5, 2.9, 0.1)
 material = SubResource("Plaster")
 
 [sub_resource type="BoxShape3D" id="FrontWallShape"]
-size = Vector3(6.4, 2.9, 0.1)
+size = Vector3(5, 2.9, 0.1)
 
 [sub_resource type="BoxMesh" id="LeftWallMesh"]
-size = Vector3(0.1, 2.9, 6.8)
+size = Vector3(0.1, 2.9, 5)
 material = SubResource("Plaster")
 
 [sub_resource type="BoxShape3D" id="LeftWallShape"]
-size = Vector3(0.1, 2.9, 6.8)
+size = Vector3(0.1, 2.9, 5)
 
 [sub_resource type="BoxMesh" id="RightWallMesh"]
-size = Vector3(0.1, 2.9, 6.8)
+size = Vector3(0.1, 2.9, 5)
 material = SubResource("Plaster")
 
 [sub_resource type="BoxShape3D" id="RightWallShape"]
-size = Vector3(0.1, 2.9, 6.8)
+size = Vector3(0.1, 2.9, 5)
 
 [sub_resource type="BoxMesh" id="SkirtingCross"]
-size = Vector3(6.4, 0.11, 0.03)
+size = Vector3(5, 0.11, 0.03)
 material = SubResource("TrimPaint")
 
 [sub_resource type="BoxMesh" id="SkirtingLong"]
-size = Vector3(0.03, 0.11, 6.8)
+size = Vector3(0.03, 0.11, 5)
 material = SubResource("TrimPaint")
 
 [sub_resource type="BoxMesh" id="SkirtingByDoor"]
-size = Vector3(2.64, 0.11, 0.03)
+size = Vector3(1.94, 0.11, 0.03)
 material = SubResource("TrimPaint")
 
 [sub_resource type="BoxMesh" id="CrownCross"]
-size = Vector3(6.4, 0.085, 0.07)
+size = Vector3(5, 0.085, 0.07)
 material = SubResource("TrimPaint")
 
 [sub_resource type="BoxMesh" id="CrownLong"]
-size = Vector3(0.07, 0.085, 6.8)
+size = Vector3(0.07, 0.085, 5)
 material = SubResource("TrimPaint")
 
 [sub_resource type="BoxMesh" id="CrownStepCross"]
-size = Vector3(6.4, 0.028, 0.085)
+size = Vector3(5, 0.028, 0.085)
 material = SubResource("TrimPaint")
 
 [sub_resource type="BoxMesh" id="CrownStepLong"]
-size = Vector3(0.085, 0.028, 6.8)
+size = Vector3(0.085, 0.028, 5)
 material = SubResource("TrimPaint")
 
 [node name="RoomShell" type="Node3D"]
@@ -113,7 +113,7 @@ mesh = SubResource("CeilingMesh")
 shape = SubResource("CeilingShape")
 
 [node name="BackWall" type="StaticBody3D" parent="."]
-position = Vector3(0, 1.45, -3.45)
+position = Vector3(0, 1.45, -2.55)
 
 [node name="Mesh" type="MeshInstance3D" parent="BackWall"]
 position = Vector3(0, 0, 0)
@@ -123,7 +123,7 @@ mesh = SubResource("BackWallMesh")
 shape = SubResource("BackWallShape")
 
 [node name="FrontWall" type="StaticBody3D" parent="."]
-position = Vector3(0, 1.45, 3.45)
+position = Vector3(0, 1.45, 2.55)
 
 [node name="Mesh" type="MeshInstance3D" parent="FrontWall"]
 position = Vector3(0, 0, 0)
@@ -133,7 +133,7 @@ mesh = SubResource("FrontWallMesh")
 shape = SubResource("FrontWallShape")
 
 [node name="LeftWall" type="StaticBody3D" parent="."]
-position = Vector3(-3.25, 1.45, 0)
+position = Vector3(-2.55, 1.45, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="LeftWall"]
 position = Vector3(0, 0, 0)
@@ -143,7 +143,7 @@ mesh = SubResource("LeftWallMesh")
 shape = SubResource("LeftWallShape")
 
 [node name="RightWall" type="StaticBody3D" parent="."]
-position = Vector3(3.25, 1.45, 0)
+position = Vector3(2.55, 1.45, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="RightWall"]
 position = Vector3(0, 0, 0)
@@ -153,53 +153,53 @@ mesh = SubResource("RightWallMesh")
 shape = SubResource("RightWallShape")
 
 [node name="SkirtingBack" type="MeshInstance3D" parent="."]
-position = Vector3(0, 0.055, -3.385)
+position = Vector3(0, 0.055, -2.485)
 mesh = SubResource("SkirtingCross")
 
 [node name="SkirtingFrontLeft" type="MeshInstance3D" parent="."]
-position = Vector3(-1.88, 0.055, 3.385)
+position = Vector3(-1.53, 0.055, 2.485)
 mesh = SubResource("SkirtingByDoor")
 
 [node name="SkirtingFrontRight" type="MeshInstance3D" parent="."]
-position = Vector3(1.88, 0.055, 3.385)
+position = Vector3(1.53, 0.055, 2.485)
 mesh = SubResource("SkirtingByDoor")
 
 [node name="SkirtingLeft" type="MeshInstance3D" parent="."]
-position = Vector3(-3.185, 0.055, 0)
+position = Vector3(-2.485, 0.055, 0)
 mesh = SubResource("SkirtingLong")
 
 [node name="SkirtingRight" type="MeshInstance3D" parent="."]
-position = Vector3(3.185, 0.055, 0)
+position = Vector3(2.485, 0.055, 0)
 mesh = SubResource("SkirtingLong")
 
 [node name="CrownBack" type="MeshInstance3D" parent="."]
-position = Vector3(0, 2.845, -3.3649999999999998)
+position = Vector3(0, 2.845, -2.465)
 mesh = SubResource("CrownCross")
 
 [node name="CrownFront" type="MeshInstance3D" parent="."]
-position = Vector3(0, 2.845, 3.3649999999999998)
+position = Vector3(0, 2.845, 2.465)
 mesh = SubResource("CrownCross")
 
 [node name="CrownLeft" type="MeshInstance3D" parent="."]
-position = Vector3(-3.165, 2.845, 0)
+position = Vector3(-2.465, 2.845, 0)
 mesh = SubResource("CrownLong")
 
 [node name="CrownRight" type="MeshInstance3D" parent="."]
-position = Vector3(3.165, 2.845, 0)
+position = Vector3(2.465, 2.845, 0)
 mesh = SubResource("CrownLong")
 
 [node name="CrownStepBack" type="MeshInstance3D" parent="."]
-position = Vector3(0, 2.895, -3.3575)
+position = Vector3(0, 2.895, -2.4575)
 mesh = SubResource("CrownStepCross")
 
 [node name="CrownStepFront" type="MeshInstance3D" parent="."]
-position = Vector3(0, 2.895, 3.3575)
+position = Vector3(0, 2.895, 2.4575)
 mesh = SubResource("CrownStepCross")
 
 [node name="CrownStepLeft" type="MeshInstance3D" parent="."]
-position = Vector3(-3.1575, 2.895, 0)
+position = Vector3(-2.4575, 2.895, 0)
 mesh = SubResource("CrownStepLong")
 
 [node name="CrownStepRight" type="MeshInstance3D" parent="."]
-position = Vector3(3.1575, 2.895, 0)
+position = Vector3(2.4575, 2.895, 0)
 mesh = SubResource("CrownStepLong")

@@ -10,7 +10,7 @@ stencil_mode read, write, compare_not_equal, 1;
 
 
 void fragment() {
-	float coverage = cutout_coverage(NORMAL, VIEW, CAMERA_POSITION_WORLD, VIEW_INDEX == VIEW_MONO_LEFT, float(VIEW_INDEX), FRAGCOORD.xy);
+	float coverage = cutout_coverage(NORMAL, VIEW, FRAGCOORD.xy);
 	if (coverage < 1.0) {
 		// Partial pixels belong to the rim pass. Discarding keeps the stencil open.
 		discard;

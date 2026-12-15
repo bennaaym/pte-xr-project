@@ -56,20 +56,30 @@ func _run() -> void:
 	_check(not xr_runtime.mesh_passthrough.upper_body.visible and not xr_runtime.mesh_passthrough.upper_body.is_processing(),
 		"Desktop fallback must keep upper-body tracking disabled")
 	_test_upper_body_mask()
+	_test_embodiment(main, xr_runtime)
 	_check(main.get_node("VirtualRoom/RoomShell").visible and not root.transparent_bg, "Desktop must retain the opaque room")
 
 	var floor_mesh := main.get_node("VirtualRoom/RoomShell/Floor/Mesh") as MeshInstance3D
 	var floor_box := floor_mesh.mesh as BoxMesh
-	_check(floor_box.size.is_equal_approx(Vector3(6.4, 0.1, 6.8)), "Room floor must be 6.4 m by 6.8 m")
+	_check(floor_box.size.is_equal_approx(Vector3(5, 0.1, 5)), "Room floor must be 5 m by 5 m")
 	var back_wall_mesh := main.get_node("VirtualRoom/RoomShell/BackWall/Mesh") as MeshInstance3D
 	var wall_box := back_wall_mesh.mesh as BoxMesh
 	_check(is_equal_approx(wall_box.size.y, 2.9), "Room wall must be 2.9 m high")
+	var shell := main.get_node("VirtualRoom/RoomShell")
+	for wall_name in ["LeftWall", "RightWall", "BackWall", "FrontWall"]:
+		var wall := shell.get_node(wall_name) as StaticBody3D
+		var shape := wall.get_node("Collision").shape as BoxShape3D
+		var mesh := wall.get_node("Mesh").mesh as BoxMesh
+		_check(shape.size.is_equal_approx(mesh.size), wall_name + " collider must match the mesh")
+		var offset := Vector2(wall.position.x, wall.position.z).length()
+		_check(is_equal_approx(offset - minf(shape.size.x, shape.size.z) / 2.0, 2.5), wall_name + " must be 2.5 m from center")
 
 	var player := main.get_node("DesktopPlayer") as CharacterBody3D
 	var grab := player.get_node("GrabSlot") as GrabSlot
 	var book := main.get_node("VirtualRoom/TableBook02") as RigidBody3D
 	await physics_frame
 	await physics_frame
+	_test_controller_pickup(main, book)
 	var aim := book.global_position
 	_check(grab.pick_from_ray(aim + Vector3.UP * 0.35, aim, [player.get_rid()]), "Ray must pick up the upper book")
 	_check(book.freeze and grab.held == book, "Picked-up book should be held and frozen")
@@ -176,6 +186,35 @@ func _check(condition: bool, message: String) -> void:
 		_failures.append(message)
 
 
+func _test_controller_pickup(main: Node, book: RigidBody3D) -> void:
+	var player := main.get_node("XRPlayer")
+	var origin := player.get_node("XROrigin3D") as XROrigin3D
+	# Keep the simulated controller clear of the active desktop player's collider.
+	var start := book.global_position + Vector3(-0.4, 0.7, 1.4)
+	for side in ["left", "right"]:
+		var input := XRControllerTracker.new()
+		input.name = side + "_hand"
+		XRServer.add_tracker(input)
+		var controller := origin.get_node(side.capitalize() + "Controller") as XRController3D
+		var slot := origin.get_node(side.capitalize() + "Grab") as GrabSlot
+		var pose := Transform3D(Basis.IDENTITY, origin.to_local(start)).looking_at(origin.to_local(book.global_position))
+		input.set_pose(&"aim", pose, Vector3.ZERO, Vector3.ZERO, XRPose.XR_TRACKING_CONFIDENCE_HIGH)
+		var hand := XRHandTracker.new()
+		hand.name = "/test/hand/" + side
+		hand.has_tracking_data = true
+		hand.hand_tracking_source = XRHandTracker.HAND_TRACKING_SOURCE_UNOBSTRUCTED
+		XRServer.add_tracker(hand)
+		var action := &"grip" if side == "left" else &"trigger"
+		input.set_input(action, 1.0)
+		player._update_grab(controller, slot, hand.name, 0.016)
+		_check(slot.held == book, side + " controller must pick the aimed book despite optical tracking")
+		input.set_input(action, 0.0)
+		player._update_grab(controller, slot, hand.name, 0.016)
+		_check(slot.held == null and not book.freeze, "Controller release must drop the book")
+		XRServer.remove_tracker(hand)
+		XRServer.remove_tracker(input)
+
+
 func _test_cutout_modes(main: Node, grab: GrabSlot, player: CharacterBody3D) -> void:
 	var passthrough := main.get_node("XRPlayer/XROrigin3D/HandMeshPassthrough") as HandMeshPassthrough
 	var panel := main.get_node("VirtualRoom/CutoutModeSwitches")
@@ -185,6 +224,32 @@ func _test_cutout_modes(main: Node, grab: GrabSlot, player: CharacterBody3D) -> 
 	_check(passthrough.cutout_mode == HandMeshPassthrough.CutoutMode.SOFT, "Soft cutout edges should be the default")
 	_check(soft.indicator.visible and not hard.indicator.visible and not dithered.indicator.visible, "Only Soft should start lit")
 	_check(is_zero_approx(passthrough.proxy_inflation), "Cutouts must not extend past the tracked proxies by default")
+	var core := passthrough.get_node("RightHand/HandMesh").get("material") as ShaderMaterial
+	var rim := core.next_pass as ShaderMaterial
+	var lights := main.get_node("VirtualRoom/LightingSwitches") as Node3D
+	for pass_material: ShaderMaterial in [core, rim]:
+		_check(pass_material.get_shader_parameter(&"panel_clearance") == true, "Both hand passes need panel clearance")
+		var to_panel: Transform3D = pass_material.get_shader_parameter(&"world_to_panel")
+		for rocker in lights.get_children():
+			var local: Vector3 = to_panel * rocker.global_position
+			_check(absf(local.x) < 0.31 and absf(local.y) < 0.11 and absf(local.z) < 0.08, "Lighting switch outside hand clearance")
+	var tracker := XRHandTracker.new()
+	tracker.has_tracking_data = true
+	tracker.hand_tracking_source = XRHandTracker.HAND_TRACKING_SOURCE_CONTROLLER
+	tracker.set_hand_joint_flags(XRHandTracker.HAND_JOINT_WRIST, 0)
+	_check(not HandMeshPassthrough._has_wrist_pose(tracker), "Reject invalid inferred wrists")
+	tracker.set_hand_joint_flags(XRHandTracker.HAND_JOINT_WRIST, XRHandTracker.HAND_JOINT_FLAG_POSITION_VALID)
+	_check(HandMeshPassthrough._has_wrist_pose(tracker), "Accept a valid controller wrist")
+	tracker.hand_tracking_source = XRHandTracker.HAND_TRACKING_SOURCE_UNOBSTRUCTED
+	tracker.set_hand_joint_flags(XRHandTracker.HAND_JOINT_WRIST, XRHandTracker.HAND_JOINT_FLAG_POSITION_TRACKED)
+	_check(HandMeshPassthrough._has_wrist_pose(tracker), "Accept a tracked bare wrist")
+	tracker.has_tracking_data = false
+	_check(not HandMeshPassthrough._has_wrist_pose(tracker), "Hide hands when tracking stops")
+	var original_fit := passthrough.hand_inset_mm
+	for inset in [0.0, 2.0, original_fit]:
+		passthrough.hand_inset_mm = inset
+		for material in [core, rim]:
+			_check(is_equal_approx(material.get_shader_parameter(&"silhouette_inset"), inset * 0.001), "Hand inset must match on both passes")
 	_check(not root.use_hdr_2d, "Soft edges must not raise buffer precision while passthrough is off")
 	var switch_front := hard.global_position + hard.global_basis.z * 0.8
 	_check(grab.press_switch_from_ray(switch_front, hard.global_position, [player.get_rid()]), "The Hard switch should respond to an aim ray")
@@ -200,6 +265,28 @@ func _test_cutout_modes(main: Node, grab: GrabSlot, player: CharacterBody3D) -> 
 	_check(not root.use_hdr_2d, "Switching to Hard should preserve the original room buffer")
 	passthrough.set_enabled(false)
 	_check(not root.use_hdr_2d, "Disabling passthrough should preserve the original room buffer")
+
+
+func _test_embodiment(main: Node, runtime: XRRuntime) -> void:
+	var right := runtime.xr_origin.get_node("RightController") as XRController3D
+	var left := runtime.xr_origin.get_node("LeftController") as XRController3D
+	var badge := main.get_node("DesktopStatus/Mode") as Label
+	right.button_pressed.emit(&"ax_button")
+	_check(runtime.active_mode == XRRuntime.Mode.NON_PTE and runtime.requested_mode == XRRuntime.Mode.PTE, "Ignore A outside XR")
+	runtime._session_active = true
+	left.button_pressed.emit(&"ax_button")
+	right.button_pressed.emit(&"by_button")
+	_check(runtime.requested_mode == XRRuntime.Mode.PTE, "Ignore X and B")
+	for cycle in 2:
+		right.button_pressed.emit(&"ax_button")
+		_check(runtime.requested_mode == XRRuntime.Mode.NON_PTE and badge.text == "Non-PTE", "A switches directly to Non-PTE")
+		_check(not runtime.mesh_passthrough.visible, "Non-PTE keeps room opaque")
+		# Stand in for a started passthrough session on desktop.
+		runtime._passthrough = RefCounted.new()
+		right.button_pressed.emit(&"ax_button")
+		_check(runtime.active_mode == XRRuntime.Mode.PTE and badge.text == "PTE", "A returns directly to PTE")
+		runtime._passthrough = null
+	runtime._on_session_stopping()
 
 
 func _test_upper_body_mask() -> void:
@@ -224,6 +311,33 @@ func _test_upper_body_mask() -> void:
 	mask.set_enabled(true)
 	_check(mask.torso.visible and mask.left_forearm.visible, "Valid body joints must show the torso and forearm masks")
 	_check(not mask.right_forearm.visible, "Missing joint data must hide that arm segment")
+	_check(is_equal_approx(mask.left_forearm.basis.x.length(), 0.82), "Slim arm profile must scale width")
+	var arrays := mask.left_forearm.mesh.surface_get_arrays(0)
+	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+	var belly := 0.0
+	var cuff := 0.0
+	for i in vertices.size():
+		var point := vertices[i]
+		if is_equal_approx(point.y, 1.0):
+			cuff = maxf(cuff, point.x)
+		if point.y > 0.1 and point.y < 0.5:
+			belly = maxf(belly, point.x)
+			_check(normals[i].dot(Vector3(point.x, 0, point.z)) > 0, "Forearm normals must face out")
+	_check(belly > cuff and cuff > 0, "Forearm should narrow at the wrist")
+	var hand := XRHandTracker.new()
+	hand.name = &"/user/hand_tracker/left"
+	hand.has_tracking_data = true
+	hand.hand_tracking_source = XRHandTracker.HAND_TRACKING_SOURCE_UNOBSTRUCTED
+	var wrist := Vector3(-0.66, 1.4, 0.04)
+	hand.set_hand_joint_flags(XRHandTracker.HAND_JOINT_WRIST, XRHandTracker.HAND_JOINT_FLAG_POSITION_TRACKED)
+	hand.set_hand_joint_transform(XRHandTracker.HAND_JOINT_WRIST, Transform3D(Basis.IDENTITY, wrist))
+	XRServer.add_tracker(hand)
+	mask._process(0.0)
+	_check((mask.left_forearm.transform * Vector3.UP).is_equal_approx(wrist), "Forearm must follow the optical wrist")
+	XRServer.remove_tracker(hand)
+	mask._process(0.0)
+	_check((mask.left_forearm.transform * Vector3.UP).is_equal_approx(joints[XRBodyTracker.JOINT_LEFT_WRIST]), "Body wrist fallback failed")
 	body.has_tracking_data = false
 	mask._process(0.0)
 	_check(not mask.torso.visible and not mask.left_forearm.visible, "Lost body tracking must close the mask")

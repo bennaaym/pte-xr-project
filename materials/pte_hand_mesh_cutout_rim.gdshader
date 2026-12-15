@@ -12,7 +12,7 @@ void fragment() {
 	if (PTE_CUTOUT_MODE != MODE_SOFT) {
 		discard;
 	}
-	float coverage = cutout_coverage(NORMAL, VIEW, CAMERA_POSITION_WORLD, VIEW_INDEX == VIEW_MONO_LEFT, float(VIEW_INDEX), FRAGCOORD.xy);
+	float coverage = cutout_coverage(NORMAL, VIEW, FRAGCOORD.xy);
 	if (coverage <= 0.0 || coverage >= 1.0) {
 		discard;
 	}

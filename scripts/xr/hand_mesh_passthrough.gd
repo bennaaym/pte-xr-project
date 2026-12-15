@@ -14,15 +14,17 @@ signal cutout_mode_changed(mode: CutoutMode)
 
 @export var cutout_mode := CutoutMode.SOFT: set = set_cutout_mode
 ## Grows the tracked proxies along their normals, in meters. At 0 the cutout never extends
-## past the tracked hand and body shapes. Environment depth trims the approximate
-## body proxies; tracked hand meshes keep their own silhouette.
+## past the tracked hand and body shapes.
 @export_range(0.0, 0.03, 0.001) var proxy_inflation := 0.0: set = set_proxy_inflation
+## Shrinks the visible hand surface around the tracked bones. Zero restores the original fit.
+@export_range(0.0, 3.0, 0.25, "suffix:mm") var hand_inset_mm := 1.5:
+	set(value):
+		hand_inset_mm = value
+		if is_node_ready():
+			_apply_hand_fit()
 ## The passthrough compositor layer expects premultiplied color.
 ## Turn off if soft edges show a dark fringe on the headset.
 @export var premultiplied_output := true: set = set_premultiplied_output
-
-## Set by XRRuntime while Meta environment depth is running for body refinement.
-var environment_depth_active := false: set = set_environment_depth_active
 
 @onready var _hands: Array[XRNode3D] = [$LeftHand, $RightHand]
 @onready var upper_body: UpperBodyMask = $UpperBodyMask
@@ -30,7 +32,28 @@ var environment_depth_active := false: set = set_environment_depth_active
 
 func _ready() -> void:
 	set_enabled(false)
+	_apply_hand_fit()
 	_apply_cutout_settings()
+
+
+func _apply_hand_fit() -> void:
+	_set_hand_parameter(&"silhouette_inset", hand_inset_mm * 0.001)
+
+
+func bind_lighting_panel(panel: Node3D) -> void:
+	_set_hand_parameter(&"world_to_panel", panel.global_transform.affine_inverse())
+	_set_hand_parameter(&"panel_clearance", true)
+
+
+func _set_hand_parameter(parameter: StringName, value: Variant) -> void:
+	# Both hands share the same material. Keep the stencil and soft rim aligned.
+	var core := $LeftHand/HandMesh.get("material") as ShaderMaterial
+	if not core:
+		return
+	core.set_shader_parameter(parameter, value)
+	var rim := core.next_pass as ShaderMaterial
+	if rim:
+		rim.set_shader_parameter(parameter, value)
 
 
 func set_enabled(enabled: bool) -> void:
@@ -54,11 +77,6 @@ func set_cutout_mode(mode: CutoutMode) -> void:
 	cutout_mode_changed.emit(mode)
 
 
-func set_environment_depth_active(active: bool) -> void:
-	environment_depth_active = active
-	_apply_cutout_settings()
-
-
 func set_premultiplied_output(premultiplied: bool) -> void:
 	premultiplied_output = premultiplied
 	_apply_cutout_settings()
@@ -72,7 +90,6 @@ func set_proxy_inflation(inflation: float) -> void:
 func _apply_cutout_settings() -> void:
 	RenderingServer.global_shader_parameter_set(&"PTE_CUTOUT_MODE", int(cutout_mode))
 	RenderingServer.global_shader_parameter_set(&"PTE_PROXY_INFLATION", proxy_inflation)
-	RenderingServer.global_shader_parameter_set(&"PTE_USE_ENVIRONMENT_DEPTH", environment_depth_active)
 	RenderingServer.global_shader_parameter_set(&"PTE_PREMULTIPLIED_OUTPUT", premultiplied_output)
 
 
@@ -90,8 +107,14 @@ func _update_hands() -> void:
 		if mesh.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
 			mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		var tracker := XRServer.get_tracker(hand.tracker) as XRHandTracker
-		var tracked := tracker != null and tracker.has_tracking_data and hand.get_has_tracking_data()
-		if tracked:
-			tracked = tracker.hand_tracking_source == XRHandTracker.HAND_TRACKING_SOURCE_UNOBSTRUCTED
-			tracked = tracked and bool(tracker.get_hand_joint_flags(XRHandTracker.HAND_JOINT_WRIST) & XRHandTracker.HAND_JOINT_FLAG_POSITION_TRACKED)
-		hand.visible = tracked
+		hand.visible = hand.get_has_tracking_data() and _has_wrist_pose(tracker)
+
+
+static func _has_wrist_pose(tracker: XRHandTracker) -> bool:
+	if not tracker or not tracker.has_tracking_data:
+		return false
+	var flags := tracker.get_hand_joint_flags(XRHandTracker.HAND_JOINT_WRIST)
+	# A controller can supply a valid inferred wrist without optical tracking.
+	if tracker.hand_tracking_source == XRHandTracker.HAND_TRACKING_SOURCE_CONTROLLER:
+		return bool(flags & XRHandTracker.HAND_JOINT_FLAG_POSITION_VALID)
+	return bool(flags & XRHandTracker.HAND_JOINT_FLAG_POSITION_TRACKED)

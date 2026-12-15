@@ -13,13 +13,6 @@ render_priority = 126
 next_pass = SubResource("Material_body_rim")
 shader = ExtResource("2_cutout")
 
-[sub_resource type="CapsuleMesh" id="Mesh_arm"]
-material = SubResource("Material_body")
-radius = 0.5
-height = 2.0
-radial_segments = 12
-rings = 5
-
 [sub_resource type="SphereMesh" id="Mesh_torso"]
 material = SubResource("Material_body")
 radius = 0.5
@@ -37,16 +30,16 @@ mesh = SubResource("Mesh_torso")
 
 [node name="LeftUpperArm" type="MeshInstance3D" parent="."]
 cast_shadow = 0
-mesh = SubResource("Mesh_arm")
+material_override = SubResource("Material_body")
 
 [node name="LeftForearm" type="MeshInstance3D" parent="."]
 cast_shadow = 0
-mesh = SubResource("Mesh_arm")
+material_override = SubResource("Material_body")
 
 [node name="RightUpperArm" type="MeshInstance3D" parent="."]
 cast_shadow = 0
-mesh = SubResource("Mesh_arm")
+material_override = SubResource("Material_body")
 
 [node name="RightForearm" type="MeshInstance3D" parent="."]
 cast_shadow = 0
-mesh = SubResource("Mesh_arm")
+material_override = SubResource("Material_body")

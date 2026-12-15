@@ -25,11 +25,13 @@ Import `project.godot` and press **F5**. Godot uses desktop mode when OpenXR is 
 4. In **Project → Export**, select **Meta Quest 3**. Keep **Gradle Build**, the **Meta plugin**, and **arm64-v8a** enabled. Use Godot's one-click deploy, or export a debug APK to `builds/pte-xr-quest3.apk` and install it with `adb install -r builds/pte-xr-quest3.apk`.
 5. To launch a sideloaded APK, open **Library → Unknown Sources → PTE XR Research** on the headset. [Meta sideloading guide](https://developers.meta.com/vr/documentation/android-apps/enable-developer-mode/)
 
-Use the left thumbstick to walk. Hold the controller grip or pinch to pick up props. Touch the board with a tool to write or erase, and release it near the tray to return it. Aim and pull the trigger or pinch near a wall switch to change the lighting.
+Use the left thumbstick to walk around the 5 × 5 m room. Aim the dot at a prop within 2.5 m, hold the side grip or index trigger to carry it, then release to drop it. With bare hands, pinch near a prop. Touch the board with a tool to write or erase, and release it near the tray to return it. Aim and pull the trigger or pinch near a wall switch to change the lighting.
 
 Upper-body mesh passthrough starts automatically on supported headsets. Grant body tracking permission if prompted and put down the controllers for bare-hand tracking. Live passthrough appears inside the tracked hand, arm, and torso masks, and the rest of the room stays virtual.
 
-Press **Hard**, **Soft**, or **Dithered** on the *Cutout edge* panel to change how the boundary between your body and the room is drawn. These are the three PTE edge treatments from Waldow et al.: a sharp binary edge, a smooth alpha gradient, and a high-frequency stipple. Soft is the default. When the headset grants the scene (spatial data) permission, the Quest depth sensor trims each tracked mask to your real silhouette. Otherwise, the tracked meshes alone define the cutout.
+Press **A on the right controller** to toggle between **PTE** (tracked hand and body cutouts) and **Non-PTE** (opaque virtual room). XR starts in PTE when available. The lower readout shows the active mode. Desktop stays in Non-PTE.
+
+The **Hard**, **Soft**, and **Dithered** switches independently control edge rendering. Soft is the default. Adjust **Arm Thickness** on the root of `scenes/xr/UpperBodyMask.tscn` for the wearer's build. The slim default is 0.82 and the original width is 1.0.
 
 ## Progress
 
@@ -70,4 +72,4 @@ The regular **Play** button runs the desktop preview on the Mac. Use **Remote De
 API references checked against the installed 5.1.0 binaries and matching upstream source:
 - https://godotvr.github.io/godot_openxr_vendors/api/class_openxrfbpassthroughextension.html
 - https://github.com/GodotVR/godot_openxr_vendors/blob/5.1.0-stable/plugin/src/main/cpp/classes/openxr_meta_passthrough_color_lut.cpp
-- The PTE cutout supports Hard, Soft, and Dithered edges, with optional Meta environment-depth refinement. 
+- The PTE cutout supports Hard, Soft, and Dithered edges.
