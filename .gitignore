@@ -12,9 +12,8 @@
 /tmp/
 /.local_appdata/
 
-# Source research files are supplied locally; keep only project-authored docs.
-/docs/*
-!/docs/XR_CAPABILITIES.md
+# Local research files
+/docs/
 
 # IDE and OS files
 .idea/
