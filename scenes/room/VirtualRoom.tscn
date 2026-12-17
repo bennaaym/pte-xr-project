@@ -68,11 +68,11 @@ albedo_color = Color(0.17, 0.29, 0.1, 1)
 roughness = 0.83
 
 [sub_resource type="BoxMesh" id="RugEdge"]
-size = Vector3(2.76, 0.011, 2.48)
+size = Vector3(2.36, 0.011, 1.94)
 material = SubResource("RugBinding")
 
 [sub_resource type="BoxMesh" id="RugPile"]
-size = Vector3(2.71, 0.012, 2.43)
+size = Vector3(2.31, 0.012, 1.89)
 material = SubResource("WovenRug")
 
 [sub_resource type="CylinderMesh" id="LampBase"]
@@ -184,11 +184,11 @@ rings = 6
 [node name="VirtualRoom" type="Node3D"]
 
 [node name="Door" parent="." instance=ExtResource("Door")]
-position = Vector3(0, 0, 3.397)
+position = Vector3(0, 0, 2.497)
 rotation = Vector3(0, 3.141593, 0)
 
 [node name="LightingSwitches" type="Node3D" parent="."]
-position = Vector3(1.09, 1.26, 3.386)
+position = Vector3(1.09, 1.26, 2.486)
 rotation = Vector3(0, 3.141593, 0)
 
 [node name="Neutral" parent="LightingSwitches" instance=ExtResource("Switch")]
@@ -204,7 +204,7 @@ preset = 2
 caption = "Cool"
 
 [node name="CutoutModeSwitches" type="Node3D" parent="."]
-position = Vector3(-1.09, 1.26, 3.386)
+position = Vector3(-1.09, 1.26, 2.486)
 rotation = Vector3(0, 3.141593, 0)
 
 [node name="Heading" type="Label3D" parent="CutoutModeSwitches"]
@@ -228,48 +228,48 @@ caption = "Dithered"
 mode = 2
 
 [node name="Whiteboard" parent="." instance=ExtResource("Board")]
-position = Vector3(3.15, 1.53, 0.7)
+position = Vector3(2.45, 1.53, 0.75)
 rotation = Vector3(0, -1.5708, 0)
 
 [node name="RoomShell" parent="." instance=ExtResource("Shell")]
 position = Vector3(0, 0, 0)
 
 [node name="Fireplace" parent="." instance=ExtResource("Hearth")]
-position = Vector3(0, 0, -3.18)
+position = Vector3(0, 0, -2.28)
 
 [node name="Bookshelf" parent="." instance=ExtResource("Shelf")]
-position = Vector3(-2.94, 0, -1.59)
+position = Vector3(-2.24, 0, -1.15)
 rotation = Vector3(0, 1.5707963267948966, 0)
 
 [node name="Chair" parent="." instance=ExtResource("Chair")]
-position = Vector3(1.53, 0, -1.88)
+position = Vector3(1.48, 0, -1.28)
 rotation = Vector3(0, -0.31, 0)
 
 [node name="Table" parent="." instance=ExtResource("Table")]
-position = Vector3(-0.31, 0, 0.25)
+position = Vector3(-0.08, 0, 0.25)
 
 [node name="RugBinding" type="MeshInstance3D" parent="."]
-position = Vector3(-0.29, 0.008, 0.31)
+position = Vector3(-0.08, 0.008, 0.25)
 mesh = SubResource("RugEdge")
 
 [node name="Rug" type="MeshInstance3D" parent="."]
-position = Vector3(-0.29, 0.01, 0.31)
+position = Vector3(-0.08, 0.01, 0.25)
 mesh = SubResource("RugPile")
 
 [node name="TableBook01" parent="." instance=ExtResource("Book")]
-position = Vector3(-0.32, 0.55, 0.19)
+position = Vector3(-0.09, 0.55, 0.19)
 rotation = Vector3(0, 0.21, 0)
 
 [node name="TableBook02" parent="." instance=ExtResource("Book")]
-position = Vector3(-0.3, 0.597, 0.18)
+position = Vector3(-0.07, 0.597, 0.18)
 rotation = Vector3(0, 0.06, 0)
 
 [node name="MantelBook" parent="." instance=ExtResource("Book")]
-position = Vector3(-0.55, 1.415, -2.99)
+position = Vector3(-0.55, 1.415, -2.09)
 rotation = Vector3(0, 1.49, 0)
 
 [node name="FloorLamp" type="StaticBody3D" parent="."]
-position = Vector3(2.13, 0, -2.63)
+position = Vector3(1.96, 0, -2.05)
 
 [node name="Base" type="MeshInstance3D" parent="FloorLamp"]
 position = Vector3(0, 0.025, 0)
@@ -288,7 +288,7 @@ position = Vector3(0, 0.76, 0)
 shape = SubResource("LampShape")
 
 [node name="SideTable" type="StaticBody3D" parent="."]
-position = Vector3(2.48, 0, -1.52)
+position = Vector3(2.08, 0, -0.64)
 
 [node name="Top" type="MeshInstance3D" parent="SideTable"]
 position = Vector3(0, 0.54, 0)
@@ -314,11 +314,11 @@ mesh = SubResource("SideLeg")
 rotation = Vector3(-0.11258393917546061, 0, 0.0649988972193851)
 
 [node name="SideTableBook" parent="." instance=ExtResource("Book")]
-position = Vector3(2.49, 0.594, -1.53)
+position = Vector3(2.09, 0.594, -0.65)
 rotation = Vector3(0, -0.12, 0)
 
 [node name="Mug" type="RigidBody3D" parent="." groups=["pickup"]]
-position = Vector3(2.63, 0.628, -1.39)
+position = Vector3(2.23, 0.628, -0.51)
 collision_layer = 2
 collision_mask = 3
 mass = 0.18
@@ -341,7 +341,7 @@ rotation = Vector3(1.5708, 0, 0)
 shape = SubResource("CupShape")
 
 [node name="MantelPlant" type="Node3D" parent="."]
-position = Vector3(0.6, 1.389, -2.99)
+position = Vector3(0.6, 1.389, -2.09)
 
 [node name="Pot" type="MeshInstance3D" parent="MantelPlant"]
 position = Vector3(0, 0.075, 0)

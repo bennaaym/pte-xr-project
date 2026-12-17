@@ -2,6 +2,8 @@ extends Node3D
 
 const THUMB_TIP := XRHandTracker.HAND_JOINT_THUMB_TIP
 const INDEX_TIP := XRHandTracker.HAND_JOINT_INDEX_FINGER_TIP
+const AIM_REACH := 2.5
+const HOLD_DISTANCE := 0.22
 
 @export var walk_speed := 1.35
 @onready var origin: XROrigin3D = $XROrigin3D
@@ -10,6 +12,7 @@ const INDEX_TIP := XRHandTracker.HAND_JOINT_INDEX_FINGER_TIP
 @onready var right: XRController3D = $XROrigin3D/RightController
 @onready var body: CharacterBody3D = $WalkingBody
 var _trigger_down: Dictionary[GrabSlot, bool] = {}
+var _controller_hold: Dictionary[GrabSlot, bool] = {}
 var _pinch_down: Dictionary[GrabSlot, bool] = {}
 
 
@@ -34,32 +37,50 @@ func _physics_process(delta: float) -> void:
 
 
 func _update_grab(controller: XRController3D, slot: GrabSlot, tracker_name: StringName, delta: float) -> void:
+	var tracked := controller.get_has_tracking_data()
+	var grip := controller.get_float(&"grip") if tracked else 0.0
+	var trigger := controller.get_float(&"trigger") if tracked else 0.0
+	var pressed: bool = trigger > 0.55 and not _trigger_down.get(slot, false)
+	_trigger_down[slot] = trigger > 0.55
+	var forward := -controller.global_basis.z
+	var hand := controller.global_position
+	var target := hand + forward * HOLD_DISTANCE
+	# Finish a controller grab even if optical tracking returns before release.
+	if _controller_hold.get(slot, false):
+		if not tracked or maxf(grip, trigger) < 0.3:
+			slot.drop(target if tracked else Vector3.INF)
+			_controller_hold.erase(slot)
+		else:
+			_move_held(slot, target, forward, delta)
+		return
+
 	var tracker := XRServer.get_tracker(tracker_name) as XRHandTracker
-	if tracker and tracker.has_tracking_data and tracker.hand_tracking_source == XRHandTracker.HAND_TRACKING_SOURCE_UNOBSTRUCTED:
-		_trigger_down[slot] = false
+	var optical := tracker and tracker.has_tracking_data and tracker.hand_tracking_source == XRHandTracker.HAND_TRACKING_SOURCE_UNOBSTRUCTED
+	if optical and (is_instance_valid(slot.held) or (grip < 0.5 and trigger <= 0.55)):
 		_update_pinch(tracker, slot, delta)
 		return
 
 	_pinch_down[slot] = false
-	var tracked := controller.get_has_tracking_data()
-	var grip := controller.get_float(&"grip") if tracked else 0.0
-	var hand := controller.global_position
-	var forward := -controller.global_basis.z
-	var trigger := tracked and controller.get_float(&"trigger") > 0.65
-	var trigger_pressed: bool = trigger and not _trigger_down.get(slot, false)
-	_trigger_down[slot] = trigger
-	if trigger_pressed and not is_instance_valid(slot.held):
-		if slot.press_switch_from_ray(hand, hand + forward * 1.3, [body.get_rid()]):
-			return
-	_show_pointer(slot, tracked, hand + forward * 0.22)
+	if not tracked:
+		slot.drop()
+		_show_pointer(slot, false, Vector3.ZERO)
+		return
 	if is_instance_valid(slot.held):
-		if grip < 0.35:
-			slot.drop(hand + forward * 0.22 if tracked else Vector3.INF)
-		else:
-			_move_held(slot, hand + forward * 0.22, forward, delta)
-	elif grip > 0.65:
-		if not slot.pick_near(hand, 0.16):
-			slot.pick_from_ray(hand, hand + forward * 1.15, [body.get_rid()])
+		slot.drop()
+	var ray := PhysicsRayQueryParameters3D.create(hand, hand + forward * AIM_REACH,
+			1 | GrabSlot.PROP_LAYER | GrabSlot.SWITCH_LAYER, [body.get_rid()])
+	ray.hit_from_inside = true
+	var hit := get_world_3d().direct_space_state.intersect_ray(ray)
+	var collider: Object = hit.get("collider")
+	_show_pointer(slot, not hit.is_empty(), hit.get("position", target))
+	if collider is PanelSwitch:
+		if pressed:
+			collider.press()
+		return
+	if grip >= 0.5 or pressed:
+		if slot.try_pick(collider as RigidBody3D) or slot.pick_near(hand, 0.16):
+			_controller_hold[slot] = true
+			_show_pointer(slot, false, Vector3.ZERO)
 
 
 func _update_pinch(tracker: XRHandTracker, slot: GrabSlot, delta: float) -> void:

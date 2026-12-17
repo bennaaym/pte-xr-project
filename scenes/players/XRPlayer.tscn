@@ -36,6 +36,19 @@ shape = SubResource("Shape_player")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.009310365, 0, -0.0050861835)
 far = 100.0
 
+[node name="ModeStatus" type="Label3D" parent="XROrigin3D/XRCamera3D"]
+position = Vector3(0, -0.58, -1.05)
+rotation = Vector3(-0.505, 0, 0)
+no_depth_test = true
+render_priority = 127
+outline_render_priority = 126
+pixel_size = 0.00055
+font_size = 48
+outline_size = 14
+outline_modulate = Color(0.025, 0.065, 0.08, 1)
+modulate = Color(0.8, 1, 0.94, 1)
+text = "Non-PTE"
+
 [node name="HandMeshPassthrough" parent="XROrigin3D" instance=ExtResource("4_hand_mesh")]
 
 [node name="LeftHandTracker" type="XRNode3D" parent="XROrigin3D" unique_id=1068688297]
